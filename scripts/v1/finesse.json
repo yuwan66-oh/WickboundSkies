@@ -1,0 +1,422 @@
+{
+  "offset": 51001,
+  "count": 64,
+  "modes": "tactician,navigator",
+  "workers": 5,
+  "experiments": {
+    "a": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "b": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          69,
+          3,
+          1,
+          30,
+          3,
+          66
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "c": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          64,
+          3,
+          3,
+          1,
+          69,
+          6
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "d": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          69,
+          3,
+          30,
+          4,
+          3,
+          67
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "e": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.35,seal&&!!b.enemyPhase&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "r.mark(p,v(9,12),'storm')",
+            "r.mark(p,v(6,9),'storm')"
+          ]
+        ]
+      }
+    },
+    "f": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          64,
+          3,
+          0,
+          68,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.35,seal&&!!b.enemyPhase&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "r.mark(p,v(9,12),'storm')",
+            "r.mark(p,v(6,9),'storm')"
+          ]
+        ]
+      }
+    },
+    "g": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          3,
+          1,
+          68,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.35,seal&&!!b.enemyPhase&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "r.mark(p,v(9,12),'storm')",
+            "r.mark(p,v(6,9),'storm')"
+          ]
+        ]
+      }
+    },
+    "h": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          69,
+          3,
+          1,
+          30,
+          3,
+          66
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ]
+      }
+    }
+  }
+}

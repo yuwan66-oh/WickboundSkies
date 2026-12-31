@@ -1,0 +1,36 @@
+# Builds, local evidence and dependency caches
+node_modules/
+releases/
+dist/
+screenshots/
+media/
+archive/
+reports/
+.tmp/
+.cache/
+coverage/
+*.tsbuildinfo
+*.zip
+*.exe
+*.mp4
+*.log
+
+# Never publish a player profile, an exported save or an environment file
+WickboundData/
+WickboundData-*/
+WickboundSkies-Data/
+Exports/
+Wickbound-*.json
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Working masters stay local. Runtime art, audio and fonts are in assets/.
+source-art/**/*.png
+source-art/**/*.wav
+source-art/**/*.dat

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="../../assets/icon.png">
+<title>过驿手札 · 烬海悬灯</title>
+<link rel="stylesheet" href="ink.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="inns.css">
+<script defer src="choices.js"></script>
+<script defer src="inns.js"></script>
+</head>
+<body class="inns">
+<a class="skip" href="#switch">跳到驿站决策</a>
+<header class="top"><div class="shell">
+ <a class="crest" href="index.html"><img src="../../assets/props/lantern.webp" alt="">烬海悬灯</a>
+ <nav aria-label="手札导航"><a href="#traces">四份战录</a><a href="lessons.html">实战六题</a><a href="atlas.html">万象图鉴</a></nav>
+ <a class="library" href="index.html#world">返回发布报告 ↗</a>
+</div></header>
+<main>
+ <div class="innHero">
+  <div class="shell">
+   <p class="rubric">过驿手札　·　两次选择</p>
+   <h1>落袋，还是再押一幕？</h1>
+   <p class="story">落袋就能保住眼前的秘金，多得十二点历练。押过天阶，旧本金要等到打碎浮钟、击败掌市，才能翻倍落袋。再押一次，就得去见烛龙。</p>
+  </div>
+ </div>
+ <section class="shell" id="switch" aria-label="对照驿站选择">
+   <div class="itinerary">
+    <div id="figures" role="group" aria-label="职业"></div>
+    <div class="tabs" role="group" aria-label="战斗路线"><button data-path="0">稳妥路</button><button data-path="1">险境路</button></div>
+   </div>
+   <div class="choices">
+    <div class="roads">
+     <div class="station">
+      <p><em>壹</em>听雨驿 <small>天阶之后</small></p>
+      <div role="group" aria-label="听雨驿的选择"><button data-one="S">落袋</button><button data-one="G">封押</button></div>
+     </div>
+     <div class="station">
+      <p><em>贰</em>临渊驿 <small>雨市之后</small></p>
+      <div role="group" aria-label="临渊驿的选择"><button data-two="S">落袋</button><button data-two="G">封押</button></div>
+     </div>
+    </div>
+    <div class="outcome" aria-live="polite" aria-atomic="true">
+      <div class="line"><h3 id="case"></h3><span id="stops"></span></div>
+      <div class="amounts">
+       <div><span>从首驿通关</span><b id="success"></b><small id="fraction"></small></div>
+       <div><span>平均带回秘金</span><b id="wealth"></b><small id="miss"></small></div>
+       <div><span>平均历练</span><b id="xp"></b><small id="extras"></small></div>
+      </div>
+      <p id="observation"></p>
+    </div>
+   </div>
+   <p class="fine" id="bases"></p>
+   <div class="tables" aria-label="四种选择的完整对比" id="money"></div>
+   <p class="fine" id="pair"></p>
+ </section>
+ <section class="shell examples" id="traces">
+   <div class="heading"><div><p class="rubric">战录对照　·　同一份初始存档</p><h2>走一遍岔路</h2></div>
+    <div class="tabs" role="group" aria-label="战录例子"><button data-example="0">四路全胜</button><button data-example="1">另一次出发</button></div>
+   </div>
+   <div class="reading">
+    <div><div class="readhead"><span id="seedTitle"></span><span id="location"></span></div>
+     <p id="summary"></p>
+     <p class="fine">点下方链接保存战录。在游戏「编年史」中打开文件，将进度条拖到标出的步数，按右方向键过驿。回看不写入当前灯卷。</p>
+     <div class="links" id="links"></div>
+    </div>
+    <div class="tip">
+     <p class="rubric">遗物会读入场倍率</p>
+     <div id="boxes">
+      <a href="atlas.html#relic/36"><img src="../../assets/relic/36.webp" alt=""><span><b>千金囊</b>倍率不低于 4 时，伤害乘 1.35。</span></a>
+      <a href="atlas.html#relic/15"><img src="../../assets/relic/15.webp" alt=""><span><b>六面骨</b>倍率不低于 1.5 时，火伤乘 1.6。</span></a>
+      <a href="atlas.html#relic/24"><img src="../../assets/relic/24.webp" alt=""><span><b>点睛笔</b>倍率不高于 6 时，符伤与首盾各加 3。</span></a>
+     </div>
+    </div>
+   </div>
+ </section>
+</main>
+<footer class="shell"><div><a href="../INNS.md">完整对照表 ↗</a><a href="../../reports/v1.0/inns/overview.json">逐项计数 ↗</a></div><a href="#switch">回到驿站 ↑</a></footer>
+</body>
+</html>

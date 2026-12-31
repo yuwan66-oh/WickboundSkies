@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>烬海悬灯 · Wickbound Skies　正式版发布报告</title>
+<link rel="icon" href="../../assets/icon.png">
+<link rel="preload" href="../../assets/art/scribe.webp" as="image">
+<link rel="stylesheet" href="ink.css">
+<link rel="stylesheet" href="layout.css">
+<script defer src="data.js"></script>
+<script defer src="report.js"></script>
+</head>
+<body class="release">
+<a href="#world" class="skip">跳到三幕介绍</a>
+<header class="top"><div class="shell">
+ <a href="#top" class="crest"><img src="../../assets/props/lantern.webp" alt="">烬海悬灯</a>
+ <nav aria-label="卷内导航"><a href="#world">三幕</a><a href="#reels">实机影录</a><a href="#build">流派</a><a href="#balance">平衡</a><a href="#qa">验收</a><a href="#release">发行包</a></nav>
+ <a class="library" href="atlas.html">万象图鉴<span aria-hidden="true"> ↗</span></a>
+</div></header>
+<main>
+<section class="hero" id="top" aria-labelledby="title">
+ <img id="portrait" class="field" src="../../assets/art/scribe.webp" alt="篆阵师临风立于月下山巅，符纸在身旁飞旋。" fetchpriority="high">
+ <div class="shell cover">
+  <div class="opening">
+    <p class="overline">PC 桌面端　·　正式版发布报告</p>
+    <h1 id="title">烬海悬灯<span class="seal">壹<br>〇</span></h1>
+    <p class="roman">WICKBOUND SKIES</p>
+    <p class="lede">十八战，三道天门。把敌人送进落雷的那一格，<br class="wide">也把手里的一整池秘金押进下一幕。</p>
+    <div class="actions"><a class="gilt primary" href="#reels" id="showReel"><i class="tri"></i>看实机集锦</a><a class="gilt" href="#release">下载游戏</a></div>
+    <div id="choosers" class="who" role="group" aria-label="切换执灯人"></div>
+    <div class="voice" aria-live="polite"><b id="roleName">篆阵师</b><p id="roleCopy">落笔布符，借敌人的脚步引爆整座阵。</p></div>
+  </div>
+ </div>
+ <div class="serial">v1.0.0　 ·　 WINDOWS x64　 /　 WEB</div>
+</section>
+<section class="shell chapter" id="world">
+ <div class="heading"><div><p class="rubric">卷一　·　行程</p><h2>走过三幕</h2></div><p>每幕从三种路网中生成一张地图。茶肆前可绕路观星，茶肆后可找商贩换遗物。第六战迎战首领。</p></div>
+ <div class="actPicks" role="group" aria-label="按幕查看">
+  <button data-act="0" aria-pressed="true"><span>壹</span>逆流天阶</button>
+  <button data-act="1" aria-pressed="false"><span>贰</span>倒悬雨市</button>
+  <button data-act="2" aria-pressed="false"><span>叁</span>烛龙归墟</button>
+ </div>
+ <div class="landscape">
+   <button class="painting enlarge" aria-label="放大战场实机图"><img id="actShot" src="../../screenshots/v1.0/08-boss-1.jpg" loading="lazy" alt="第一幕沉钟殿实机"><small>放大实机图　↗</small></button>
+   <aside><p id="actTitle" class="rubric"></p><h3 id="boss"></h3><p id="foreshadow"></p><p id="counter"></p>
+   <div class="listen"><button id="listen" type="button" aria-pressed="false">试听本幕配乐</button><select id="track" aria-label="选择音轨"><option value="0">行旅</option><option value="1">首领</option><option value="2">环境</option></select><audio id="theme" preload="none"></audio></div>
+   </aside>
+ </div>
+ <div class="evidence-row" id="actScenes"></div>
+ <article class="wager">
+   <div><p class="rubric">听雨驿　·　两次选择</p><h3>要把多少带回营地？</h3><p>假设天阶六战连胜，途中没有落袋。此时落袋另得 12 历练，封押则锁定旧本金至下一位首领。拖动本金，仅比较眼下这笔钱。</p></div>
+   <div class="wagerMath"><label for="stake">当前本金 <output id="stakeOut" for="stake">200</output></label><input type="range" id="stake" min="50" max="600" step="10" value="200">
+   <div id="totals" aria-live="polite"></div>
+   <small>示例采用六连胜，无额外契约。未计下幕新增本金。封押期间若战败，未落袋部分归零。</small>
+   <a id="tryInns" href="inns.html">同一局换个决定　·　比较四种过驿顺序　↗</a></div>
+ </article>
+ <a class="lessonsDoor" href="lessons.html"><span><b>这一手怎么打</b><small>用实机棋局试六道题。放瓮挡钩、截断招魂、借雨破钟，再选一招喂给烛龙。</small></span><strong>试一试　↗</strong></a>
+</section>
+<section class="theatre" id="reels"><div class="shell">
+ <div class="heading"><div><p class="rubric">卷二　·　实机影录</p><h2>从第一手到烛龙</h2></div>
+ <div class="tabs" role="group" aria-label="选择录像"><button data-film="0" aria-pressed="true">三职业集锦　1′51″</button><button data-film="1" aria-pressed="false">篆阵师全程　3′44″</button></div></div>
+ <div class="filmBox">
+   <div class="projector"><video id="cinema" controls playsinline preload="metadata" poster="../../screenshots/v1.0/27-high-voltage.jpg" aria-label="烬海悬灯实机录像"></video>
+   <div class="follow"><span id="stamp"></span><span id="caption" aria-live="off"></span><button id="subs" aria-pressed="false">画内字幕</button></div></div>
+   <div id="filmList" aria-label="录像章节"></div>
+ </div>
+ <div class="under"><p id="filmNote"></p><div><a id="takeMp4" download>MP4 原片 ↗</a><a id="takeVtt" download>中文字幕 ↗</a></div></div>
+</div></section>
+<section class="shell chapter" id="build">
+ <div class="heading"><div><p class="rubric">卷三　·　名局拆解</p><h2>三套流派的收招</h2></div><p>在营地进入「编年史」，点同名战录即可从关键回合开始。灯码用来复现出发条件，想逐步重看原走法，请打开战录。</p></div>
+ <div class="actPicks" id="archetypes" role="group" aria-label="选择流派"></div>
+ <div id="synergy"></div>
+ <div class="catalogEntry"><div><b>万象图鉴</b><p>84 张基础牌与强化对照、42 枚遗物、18 种战场目标、28 枚成就。</p></div><a class="gilt primary" href="atlas.html">翻阅图鉴</a></div>
+</section>
+<section class="analysis" id="balance"><div class="shell">
+ <div class="heading"><div><p class="rubric">卷四　·　数值校准</p><h2>哪一幕最险</h2></div><p>2,048 颗未参与调参的种子，每颗跑 24 种组合。每局从空白营地开始，关闭完美时机，不去观星台或商贩。机器人胜率只用于比较策略。</p></div>
+ <div class="switches"><div class="tabs" role="group" aria-label="选择路线"><button data-route="0" aria-pressed="true">稳妥</button><button data-route="1" aria-pressed="false">险境</button></div>
+ <label>打法<select id="style"><option value="both">两战术等权</option><option value="tactician">战术策略</option><option value="navigator">预演策略</option><option value="armor">优先叠甲</option><option value="random">随机行动</option></select></label></div>
+ <div id="matrix" aria-live="polite"></div>
+ <div class="under"><p id="matrixNote"></p><div><a href="../../reports/v1.0/certified/BALANCE.md">完整矩阵 ↗</a><a href="../../reports/v1.0/certified/PAIRED.md">同种子差值 ↗</a></div></div>
+ <div class="observations">
+  <div><h3>旧版的 11.9 个百分点去了哪里？</h3><p>调换起手牌组，胜率高低随之翻转。御风客用崩山破钟座，乘风翎降低自雷伤害，提灯使能主动弃牌。两套战术等权后，御风客与提灯使相差 0.63 和 0.56 个百分点。</p></div>
+  <div><h3>篆阵师在险境更占优势</h3><p>险境预演策略下，篆阵师与提灯使仍相差 10.30 个百分点。提灯使的失利主要在第一幕首领，篆阵师更多倒在烛龙。两套策略等权后，险境最大职业差为 5.83 个百分点。</p></div>
+ </div>
+ <details class="trial"><summary>三更钟楼不用雷牌能过吗？　<span>展开 4,096 局完整旅程</span></summary>
+ <p>风系、推撞、火油、符印各限用一组牌，四组都禁用带雷标签的牌。牌库和掉落保持原样。风系的限制还会封住御风客的崩山，因此开局格外困难。表内的 JSON 可从编年史打开。</p>
+ <div class="tableWrap"><table><thead><tr><th>流派</th><th>路线</th><th>通过雨市 / 到达</th><th>通关 / 出发</th><th>钟楼起点</th><th>战录种子</th></tr></thead><tbody id="trials"></tbody></table></div>
+ <a href="../NO-THUNDER.md">查看出牌顺序及限制 ↗</a></details>
+</div></section>
+<section class="shell chapter" id="qa">
+ <div class="heading"><div><p class="rubric">卷五　·　实机验收</p><h2>看清战局</h2></div><p>拖动金线，观察烛龙头顶。房名从正上方移到状态栏下，给首领体力和预警留出位置。两张图来自两个版本的独立旅程，手牌与数值不同。</p></div>
+ <div class="comparison">
+ <div class="compare" id="compare">
+   <img loading="lazy" src="../../screenshots/v1.0/10-mirror.jpg" alt="1.0 版本的房名移到状态栏下，烛龙体力完整可见。">
+   <img loading="lazy" src="../../screenshots/v0.8/10-mirror.jpg" alt="0.8 版本的房名占据顶部中轴。" class="prior">
+   <i></i><b>v0.8</b><b>v1.0</b>
+   <input id="wipe" type="range" min="0" max="100" value="50" aria-label="左右拖动查看前后差别">
+ </div>
+ <aside><h3>伤害如何落在棋子上</h3><p>多段连锁合并同一目标的浮字，右侧拆出每一步倍率，左侧印章只记敌方实际损失。带短引线的血条会让开相邻单位。</p>
+ <p>31 份战录、6,470 个战斗画面，共检查 61,632 处体力标注。九张手牌在窄屏仍可单张抬起。</p>
+ <button class="enlarge detailShot" aria-label="放大查看九张手牌"><img loading="lazy" src="../../screenshots/v1.0/web-display-nine-2-0.jpg" alt="1280×720 最大字号九张手牌"><small>九张手牌　↗</small></button>
+ </aside></div>
+ <div id="facts" class="readings"></div>
+ <div class="tableWrap"><table><thead><tr><th>连续实测</th><th>时长</th><th>战斗绘制 FPS</th><th>P95</th><th>P99</th><th>超过 33 毫秒</th></tr></thead><tbody id="runs"></tbody></table></div>
+ <p class="fine" id="limits"></p>
+ <div class="under"><p>三个职业均以鼠标和键盘在两端打通三幕。另以纯键盘和虚拟标准手柄各跑完全程，并检查映射、热插拔和震动请求。</p><div><a href="../QA.md">验收记录 ↗</a><a href="../PLAYTEST.md">外部试玩安排 ↗</a></div></div>
+</section>
+<section id="release" class="closing">
+ <div class="shell"><p class="rubric">烬海悬灯　·　v1.0.0</p><h2>带一盏灯出发</h2>
+ <div class="download" id="packages"></div>
+ <p>Windows x64 版请完整解压，双击 WickboundSkies.exe。网页版需安装 Node.js，解压后运行 Play-Web.cmd。离线可玩，建议开启硬件加速。</p>
+ <p>请保留 0.2 原档和原版文件夹。首次启动按相邻版本目录自动迁移。旧旅遵循原规则，回营后开启三幕。排行榜仅保存在本机。</p>
+ <p class="fine">本地便携版未签名。测试仅使用一台 Intel Arc 核显电脑。尚未做真人访谈、实体手柄触感与多显卡验证，未上架商店。</p>
+ <div class="footlines"><a href="../../releases/v1.0/SHA256SUMS.txt">SHA-256</a><a href="../QUICKSTART.txt">快速开始</a><a href="../MECHANICS.md">机制手札</a><a href="lessons.html">实战六题</a><a href="../RELEASE.md">文字版报告</a><a href="../../screenshots/v1.0/">截图目录</a><a href="#top">回到卷首 ↑</a></div>
+ </div>
+</section>
+</main>
+<dialog id="large" aria-label="查看大图"><form method="dialog"><button aria-label="关闭大图">关闭　×</button></form><img src="../../screenshots/v1.0/08-boss-1.jpg" alt="逆流天阶 · 沉钟殿"><p></p></dialog>
+</body>
+</html>

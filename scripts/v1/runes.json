@@ -1,0 +1,158 @@
+{
+  "offset": 51001,
+  "count": 96,
+  "modes": "tactician,navigator",
+  "workers": 6,
+  "experiments": {
+    "guard": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ]
+        ]
+      }
+    },
+    "mark": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(8,12))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(6,10));r.mark(step(p,d),v(6,10))"
+          ]
+        ]
+      }
+    },
+    "turn": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "relic(24,1.5",
+            "relic(24,1.2"
+          ]
+        ]
+      }
+    },
+    "deck": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          64,
+          3,
+          0,
+          68,
+          1,
+          6
+        ]
+      }
+    },
+    "joint": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ]
+        ]
+      }
+    },
+    "starter": {
+      "roles": [
+        1
+      ],
+      "deck": {
+        "1": [
+          12,
+          13,
+          16,
+          0,
+          13,
+          15,
+          14,
+          3,
+          57,
+          17
+        ]
+      }
+    },
+    "starter2": {
+      "roles": [
+        1
+      ],
+      "deck": {
+        "1": [
+          12,
+          13,
+          16,
+          0,
+          13,
+          15,
+          14,
+          3,
+          48,
+          10
+        ]
+      }
+    },
+    "starter3": {
+      "roles": [
+        1
+      ],
+      "deck": {
+        "1": [
+          12,
+          13,
+          16,
+          0,
+          13,
+          15,
+          14,
+          3,
+          48,
+          19
+        ]
+      }
+    }
+  }
+}

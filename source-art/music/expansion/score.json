@@ -1,0 +1,72 @@
+[
+  {
+    "name": "rain",
+    "seconds": 80,
+    "description": "An original instrumental Chinese fantasy tactics game battle cue for an impossible upside-down rain market at twilight. At about 96 bpm, a restless lilting plucked pipa ostinato and cascading guzheng, warm low chamber strings and wood percussion sustain a persistent gentle movement with space for effects. A breathy dizi responds with a new bittersweet minor pentatonic phrase, then bowed erhu rises over a brisk middle passage. Bring the texture and harmony back to the opening pattern by the last bar for a seamless loop. Clear, close, richly detailed stereo. No speech, singing, environmental recordings, sudden stingers or fade out."
+  },
+  {
+    "name": "bells",
+    "seconds": 72,
+    "description": "Compose a new instrumental Asian mythic boss battle piece called Three Tolling Hours. 120 bpm driving, proud, measured. Three distinctive resonant bronze bianzhong answers move from low to high above pulsing low strings, short rattling pipa flourishes, thrilling dizi and bold Chinese war drums. Gradually intensify into a fast compound flurry around halfway with powerful bowed strings, return to the steady march and original minor harmony at the end so it loops smoothly. Polished widescreen studio soundtrack, restrained dynamics suitable for repeated play. No vocal sounds, noise or crowd."
+  },
+  {
+    "name": "caldera",
+    "seconds": 80,
+    "description": "Original instrumental exploration and tactical combat music over failing volcanic bridges. Steady 108 BPM imposing syncopated deep frame drums and sparse dry bamboo clacks, a very low Chinese guqin with slid notes against a searching erhu, measured low string ostinato, and wistful xiao breaths in a glowing pentatonic minor mode. Slow-burning tension, late passage expands with warm horn swells, then contracts to the opening guqin and heartbeat ostinato for a loop of 36 bars. Cinematic clear warm stereo with space between instruments. No vocals or ambient sound effects, no fade."
+  },
+  {
+    "name": "dawnwyrm",
+    "seconds": 96,
+    "description": "A completely original orchestral finale for a Chinese mythic action strategy game, the duel with a vast light-bearing dragon in the abyss. Epic, tragic and brave at a solid 120 BPM. Begins in motion with a new heroic rising theme on low bowed strings answered by Chinese flute over thunderous tanggu. Add furious pipa tremolos and brass, around half the piece answer in a contrasting lyrical passage on soaring erhu, swell to a glorious tutti, let the drums insist on the original downbeat ready to loop into the first bar, with space kept for the listener. Wide sumptuous acoustic film-score mix. Purely instrumental with no voices, chanting, vocals, noise or fadeout."
+  },
+  {
+    "name": "aftersky",
+    "seconds": 58,
+    "description": "Original instrumental end credits music for a Chinese ink-painted fantasy. A slow, delicate, hopeful melody in major pentatonic played between a single dizi and a plucked ruan, answered by restrained strings and luminous bell chimes, 76 bpm. Warm and expressive, the quiet relief of watching thousands of lanterns rise at dawn. Gently broaden the harmony then resolve softly into a high sustained note and a natural reverberant tail. No vocals or percussion."
+  },
+  {
+    "name": "pressure",
+    "seconds": 32,
+    "description": "A loopable unpitched Chinese war percussion stem for a tactical game. 120 beats per minute in 4/4. Dry low tanggu booms and brisk rhythmic wooden paigu rolls, wider answering drums and occasional light metal accents. Begin on a strong beat, steady for 16 bars, same exact tempo, end just before the repeated first beat. Percussion only, no melodic elements at all, no voices or environment. Full clear studio recording."
+  },
+  {
+    "name": "drizzle",
+    "seconds": 32,
+    "description": "Loopable natural ambience in stereo. Listening from under an ancient tiled rooftop during a steady mountain rainstorm at night. A smooth distant broad cushion of rain and scattered close water droplets bouncing off stone, faint breeze, no thunder, voices or music. Similar calm texture at beginning and end."
+  },
+  {
+    "name": "coals",
+    "seconds": 32,
+    "description": "Loopable fantasy volcano ambience in stereo. A continuous distant low volcanic rumble under a gusting wind over a deep rocky chasm, occasional close quiet popping embers and a soft airborne hiss. Even texture from start to finish. No musical pitches, voices or explosions."
+  },
+  {
+    "name": "pines",
+    "seconds": 30,
+    "description": "Seamless ambient sound bed on a misty mountaintop. Light wind rustles pine needles in an irregular delicate pattern against the consistent low sound of waterfalls far away, two very distant tiny bird calls. Calm natural stereo, constant listening perspective, no man-made sounds, voices or music."
+  },
+  {
+    "name": "sigil",
+    "seconds": 1.5,
+    "description": "One short crisp magical activation effect. A close scratchy brush flick instantly snaps into a bright delicate crystalline metallic twinkle, a brief airy bass puff and a rapidly dissolving sparkling tail, dry and clear. Only this sound."
+  },
+  {
+    "name": "fracture",
+    "seconds": 2.3,
+    "description": "One focused heavy game effect. A sharp resonant bronze gong cracking apart at onset followed by several tiny falling shards ringing with different decays, low impact under a shimmering airy tail. Clean isolated recording with no score."
+  },
+  {
+    "name": "reflect",
+    "seconds": 2.1,
+    "description": "One dramatic fantasy spell effect. A backwards glass shimmer rushes in for 0.25 seconds, then a bright slicing mirror shatter, a deep brief airy thump and ghostly reflections dying away rapidly. Clean and clear, silence by the end."
+  },
+  {
+    "name": "gust",
+    "seconds": 2.4,
+    "description": "An isolated fast game effect. A swooping turbulent gust of wind throws small stone fragments off a crumbling bridge, a close brittle crack followed by distant falling rubble, quickly decaying into silence."
+  },
+  {
+    "name": "toll",
+    "seconds": 3.2,
+    "description": "A single large ancient bronze temple bell struck once at the beginning. A clean intense low metal transient with a rich slowly darkening resonant tone and reverb tail, diminishing to silence. No other elements."
+  }
+]

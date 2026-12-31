@@ -1,0 +1,98 @@
+body.dojo{min-height:100vh;background:#071518}
+.dojo:before{content:"";position:absolute;inset:0 0 auto;height:min(880px,93vh);z-index:-1;background:linear-gradient(180deg,#07191f33 4%,#0715189e 42%,#071518 91%),linear-gradient(86deg,#071518 1%,#07151860 75%),url(../../assets/art/atlas-moon.webp) 50% 35%/cover}
+.dojo .top{background:#061619ef}
+.dojo .sheet,.dojo .tallyBox,.dojo .pager,#choices button,.dojo .frames,#twoways{display:flex;align-items:center}
+.dojo .sheet,.dojo .pager,.dojo .tallyBox{justify-content:space-between}
+.dojo .sheet{padding:clamp(2.25em,4.1vw,5.6em) 0 2em;gap:2em;align-items:flex-end}
+.dojo .sheet>div{min-width:0}
+.dojo h1{font:clamp(64px,5.4vw,97px)/1.12 var(--brand);color:#fff0d1;text-shadow:0 3px 11px #031315;margin-top:.12em}
+.dojo .tallyBox{gap:1.4em;color:var(--ivory);font:1.18rem/1.2 var(--heading);padding-bottom:.55em;text-shadow:0 2px 3px #041112}
+#reset,#back{font:1rem/1.5 var(--heading);color:var(--gold);border-bottom:1px solid var(--edge);padding:.15em .2em}
+#reset:hover,#back:hover{color:var(--ivory);border-color:currentColor}
+.chapters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-block:1px solid var(--edge);background:#0a171ad9}
+.chapters button{position:relative;justify-content:center;gap:.55em;display:flex;align-items:baseline;padding:.99em .6em;font:1.27rem/1.2 var(--heading);color:#efd3a3;border-right:1px solid var(--edge)}
+.chapters button:last-child{border-right:none}
+.chapters button[aria-pressed=true],.chapters button:hover,.frames button[aria-pressed=true]{background:linear-gradient(0deg,#75251970,transparent),linear-gradient(90deg,#2b1613c9,#512317e8,#1c1111);color:var(--ivory);box-shadow:0 2px 0 #edc27e}
+.chapters button>span{font:1rem/1 var(--heading);color:var(--gold);opacity:.86}
+.chapters button b{font-family:var(--system);color:var(--jade);position:absolute;right:6%;top:28%}
+.chapters button b[aria-label='答错']{color:#ffb09a}
+.puzzle{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(338px,1fr);gap:clamp(32px,4vw,82px);align-items:start;margin:37px 0 30px;scroll-margin-top:26px}
+.dojo .blueprint{position:sticky;top:85px;min-width:0}
+.blueprint .under{font:.96rem/1.53 var(--system);letter-spacing:.02em;color:#e6d7b8;justify-content:space-between;align-items:center;gap:10px;margin:1.12em 0;border:0;padding:0;flex-wrap:wrap}
+.blueprint .under:first-child{margin-top:0}
+#lamp{color:var(--gold)}
+#expand{background:#061013;box-shadow:0 0 0 1px #ba894964,0 5px 22px #020d0e}
+#expand small{position:absolute;bottom:3.5%;right:2%;padding:.34em .72em;background:#061519e6;color:var(--ivory);font:.94rem var(--heading);box-shadow:0 0 0 1px #f5c77a66;opacity:0}
+#expand:hover small,#expand:focus-visible small{opacity:1}
+#spots,#spots svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.pin{stroke:#ffd377;stroke-width:4px;stroke-linejoin:round;stroke-linecap:round;fill:none;color:#ffe5a5;filter:drop-shadow(0 1px 3px #06171a)}
+.pin1{stroke:#85ffe4;color:#acfff2}
+.pin .tile{stroke-width:6px;fill:currentColor;fill-opacity:.08}
+.pin .lead{stroke-width:3.4px}
+.pin circle{fill:#092124;stroke-width:3px}
+.pin text{font:35px var(--heading);fill:currentColor;stroke:none;text-anchor:middle}
+.frames{gap:0;background:#0c2225a6;border-bottom:1px solid var(--edge);margin-top:14px}
+.frames button{padding:.87em .3em;font:1rem/1.45 var(--heading);flex:1;color:var(--ivory)}
+.frames button:disabled{cursor:default;color:#888777}
+.frames button:not(:disabled):hover{background:#382621}
+.blueprint .fine,#answer .fine{font:.91rem/1.75 var(--system);margin-top:1.1em}
+.dojo .problem{min-width:0}
+.dojo .problem .rubric{line-height:1.55;margin:0 0 .75em}
+.dojo .problem h2,#finish h2{font:clamp(34px,2.8vw,54px)/1.24 var(--heading);color:var(--ivory);text-wrap:balance}
+#note,#explain{line-height:1.86;color:#ded5c0;margin-top:.85em;text-wrap:pretty}
+.dojo h3{font:1.26rem/1.65 var(--heading);color:var(--ivory);margin:1em 0 .8em}
+#question{font-size:1.36rem;color:#fee0a4;margin:1.02em 0 .78em;border-top:1px solid var(--edge);padding-top:.92em}
+#choices{display:grid;gap:.89em}
+#choices button{border:1px solid #99703eb8;gap:1.35em;padding:.88em 1.3em;text-align:left;background:linear-gradient(93deg,#251f17c1,#0c181b);font:1.16rem/1.35 var(--heading);min-height:72px}
+#choices button.correct{border-color:var(--jade);background:linear-gradient(100deg,#123935,#0c181b)}
+#choices button.picked:not(.correct){border-color:#d78160;background:linear-gradient(100deg,#462620,#0c181b)}
+#choices button:hover{box-shadow:inset 0 0 30px #dfaa5718;border-color:#fbdf96}
+#choices button b{background:#392413;padding:.22em .48em;color:#ffe5a5;box-shadow:0 0 0 1px #e1b96b;flex:none}
+#choices button+button b{color:#acfff2;background:#143933;box-shadow:0 0 0 1px #71d5bc}
+#choices small,#choices em{display:block;color:var(--mute);font:.9rem/1.35 var(--system);margin-top:.35em}
+#choices em{color:#ffc395;margin:.5em 0 0}
+#choices .correct em{color:#a8f0d1}
+#answer{padding-top:.65em;margin:1.55em 0 .5em;border-top:1px solid var(--edge)}
+#verdict{color:var(--jade);margin-top:.67em}
+#twoways{gap:20px;flex-wrap:wrap;margin-top:.72em}
+#twoways a{font:1rem/1.6 var(--heading)}
+.dojo .pager{margin:1.7em 0 1.2em;gap:1.5em}
+.dojo .gilt{font-size:1.1rem;min-width:9.5em}
+#finish{border-top:1px solid var(--edge);padding:2em 0}
+#finish h2{margin:.3em 0}
+.dojo footer{display:grid;grid-template-columns:1.6fr 1fr;gap:9%;padding:1.6em 0 4.7em;border-top:1px solid var(--edge)}
+.dojo footer p{color:var(--mute)}
+.dojo footer h3{margin-top:.3em;font-size:1.49rem}
+.dojo dialog p{max-width:58em;margin:1em auto;font:1rem/1.6 var(--serif)}
+.dojo dialog img{max-height:69vh}
+@media(max-width:1310px){
+ .dojo main.shell{width:92%}
+ .chapters button{font-size:1.13rem}
+ .chapters button b{right:3%;font-size:.98rem}
+ .puzzle{margin-top:2em;gap:33px;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
+}
+@media(max-width:1070px){
+ .dojo .sheet{padding:2em 0 1.72em}.dojo h1{font-size:3.5em}
+ .chapters{grid-template-columns:repeat(3,1fr);row-gap:2px}
+ .chapters button{border-bottom:1px solid var(--edge)}
+ .puzzle{grid-template-columns:1fr;gap:2.7em}
+ .dojo .blueprint{position:relative;top:auto}
+ #choices{grid-template-columns:repeat(2,1fr)}
+ .dojo .tallyBox{flex-direction:column;align-items:flex-end;gap:.5em;font-size:1rem}
+}
+@media(max-width:740px){
+ .dojo main.shell{width:89vw}
+ .dojo .sheet{display:block;padding:1.6em 0 1em}
+ .dojo h1{font-size:clamp(2.36rem,11vw,3.5rem)}
+ .dojo .tallyBox{flex-direction:row;gap:.3em;align-items:center;padding:1.12em 0 0}
+ .chapters button{font-size:1rem;padding:.88em .3em}
+ .chapters button span{display:none}
+ .chapters button b{font-size:.84rem;right:4%}
+ .puzzle{gap:2em;margin:1.5em 0}
+ #choices{grid-template-columns:1fr}
+ .blueprint .under{display:grid;gap:.18em;margin:.77em 0;font-size:.9rem}
+ .frames button{font-size:.92rem}
+ .dojo footer{grid-template-columns:1fr;gap:1.1em;padding-bottom:2.2em}
+ #large{padding:.33em}
+ #large p{font-size:.94rem}
+}

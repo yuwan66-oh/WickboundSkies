@@ -1,0 +1,294 @@
+{
+  "offset": 54821,
+  "count": 164,
+  "modes": "tactician,navigator",
+  "workers": 7,
+  "experiments": {
+    "A": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          4,
+          6,
+          13,
+          33
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "relic(2,1.5",
+            "relic(2,1.7"
+          ]
+        ]
+      }
+    },
+    "B": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          30,
+          6,
+          13,
+          33
+        ]
+      }
+    },
+    "C": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          4,
+          55,
+          13,
+          33
+        ]
+      }
+    },
+    "D": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          58,
+          6,
+          13,
+          33
+        ]
+      }
+    },
+    "E": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          4,
+          52,
+          13,
+          33
+        ]
+      }
+    },
+    "F": {
+      "roles": [
+        0
+      ],
+      "deck": {
+        "0": [
+          0,
+          2,
+          1,
+          3,
+          10,
+          2,
+          4,
+          6,
+          9,
+          33
+        ]
+      }
+    },
+    "G": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "H": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          6,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "I": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          27,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(2)"
+          ],
+          [
+            "relic(24,1.5,seal&&!!b.enemyPhase)",
+            "relic(24,1.25,seal&&this.used('推撞'))"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "J": {
+      "roles": [
+        1
+      ]
+    }
+  }
+}

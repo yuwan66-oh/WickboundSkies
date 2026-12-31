@@ -1,0 +1,206 @@
+{
+  "offset": 79201,
+  "count": 180,
+  "modes": "tactician,navigator",
+  "workers": 7,
+  "experiments": {
+    "red": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          13,
+          65
+        ]
+      }
+    },
+    "fire": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          13,
+          27,
+          65
+        ]
+      }
+    },
+    "arc": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          17,
+          65
+        ]
+      }
+    },
+    "wind": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          0,
+          65
+        ]
+      }
+    },
+    "echo": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          4,
+          1,
+          30,
+          76,
+          65
+        ]
+      }
+    },
+    "collect": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "relic(24,1.25,seal&&this.used('推撞'))",
+            "if(this.has(24)&&seal)add(Math.floor(b.relics.length/3),'点睛笔')"
+          ],
+          [
+            "source.shield(2)",
+            "source.shield(1)"
+          ]
+        ]
+      }
+    },
+    "ink": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "relic(24,1.25,seal&&this.used('推撞'))",
+            "relic(24,b.relics.length>=10?1.8:1.25,seal&&this.used('推撞'))"
+          ],
+          [
+            "source.shield(2)",
+            "source.shield(1)"
+          ]
+        ]
+      }
+    },
+    "trail": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "effects": [
+          [
+            "relic(24,1.25,seal&&this.used('推撞'))",
+            "relic(24,1.25,seal&&this.used('推撞'));if(this.has(24)&&seal)add(b.act! -1,'墨势')"
+          ],
+          [
+            "source.shield(2)",
+            "source.shield(1)"
+          ]
+        ]
+      }
+    },
+    "boost": {
+      "roles": [
+        0
+      ],
+      "edits": {
+        "cards": [
+          [
+            "case 33:r.pulse(h.pos,1);nearestZap(v(6,9))",
+            "case 33:r.pulse(h.pos,1);nearestZap(v(8,11))"
+          ]
+        ]
+      }
+    },
+    "double": {
+      "roles": [
+        0
+      ],
+      "edits": {
+        "cards": [
+          [
+            "case 33:r.pulse(h.pos,1);nearestZap(v(6,9))",
+            "case 33:r.pulse(h.pos,1);nearestZap(v(8,11))"
+          ]
+        ],
+        "effects": [
+          [
+            "relic(2,1.5",
+            "relic(2,1.7"
+          ]
+        ]
+      }
+    },
+    "light": {
+      "roles": [
+        1
+      ],
+      "edits": {
+        "effects": [
+          [
+            "add(2,relics[0].name)",
+            "add(1,relics[0].name)"
+          ]
+        ]
+      }
+    },
+    "normal": {
+      "roles": [
+        0,
+        1,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="../../assets/icon.png">
+<title>万象图鉴 · 烬海悬灯</title>
+<link rel="stylesheet" href="ink.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="atlas.css">
+<script defer src="data.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body class="atlas">
+<a href="#filters" class="skip">跳到筛选</a>
+<header class="top"><div class="shell">
+ <a class="crest" href="index.html"><img src="../../assets/props/lantern.webp" alt="">烬海悬灯</a>
+ <nav aria-label="手札导航"><a href="index.html#build">流派拆解</a><a href="../MECHANICS.md">机制手札</a><a href="lessons.html">实战六题</a></nav>
+ <a class="library" href="index.html">返回发布报告 <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="shell">
+<section class="books">
+ <div class="introduction"><p class="rubric">烬海悬灯　·　v1.0.0</p><h1>万象图鉴</h1><p>查招式，读牌面，按标签寻找可以搭配的遗物。选中任意一张牌，可对照淬炼前后的效果。</p></div>
+ <div class="actPicks" role="group" aria-label="图鉴分类" id="kinds">
+  <button data-kind="card"><span>壹</span>招式　84</button>
+  <button data-kind="relic"><span>贰</span>遗物　42</button>
+  <button data-kind="unit"><span>叁</span>目标　18</button>
+  <button data-kind="badge"><span>肆</span>成就　28</button>
+ </div>
+</section>
+<div id="filters">
+ <div class="searchrow">
+  <div class="search"><input type="search" id="query" maxlength="48" autocomplete="off" placeholder="输入牌名、标签或效果" aria-label="搜索当前图鉴"></div>
+  <label id="price"><span>灵火</span><select id="cost" aria-label="按基础费用筛选"><option value="">全部费用</option></select></label>
+  <div id="upgrade" class="tabs" role="group" aria-label="牌面形态"><button data-plus="0" aria-pressed="true">基础</button><button data-plus="1" aria-pressed="false">淬炼 ＋</button></div>
+  <button id="clear">重置筛选</button>
+ </div>
+ <div id="tagbar" role="group" aria-label="按标签筛选"></div>
+ <p id="result" aria-live="polite"></p>
+</div>
+<section id="gallery" aria-label="图鉴条目"></section>
+<p id="missing" hidden>本组没有相符条目。请换一个关键词，或重置筛选。</p>
+<footer><a href="index.html#build">回看流派拆解 ↗</a><a href="#kinds">回到分类 ↑</a></footer>
+</main>
+<dialog id="detail" aria-labelledby="title">
+ <div class="dTop"><span id="position"></span><button id="hide" type="button" autofocus>关闭　×</button></div>
+ <section id="inside"></section>
+ <div class="dEnd"><button id="prev">←　上一件</button><small>方向键翻页　·　Esc 返回</small><button id="next">下一件　→</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="../../assets/icon.png">
+<title>这一手怎么打 · 烬海悬灯</title>
+<link rel="stylesheet" href="ink.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="lessons.css">
+<script defer src="decisions.js"></script>
+<script defer src="targets.js"></script>
+<script defer src="lessons.js"></script>
+</head>
+<body class="dojo">
+<a class="skip" href="#question">跳到问题</a>
+<header class="top"><div class="shell">
+ <a class="crest" href="index.html"><img src="../../assets/props/lantern.webp" alt="">烬海悬灯</a>
+ <nav aria-label="手札导航"><a href="index.html#build">流派拆解</a><a href="atlas.html">万象图鉴</a><a href="../MECHANICS.md">机制手札</a></nav>
+ <a class="library" href="index.html">返回发布报告 ↗</a>
+</div></header>
+<main class="shell">
+ <div class="sheet"><div><p class="rubric">战术手札　·　六个实战选择</p><h1>这一手怎么打</h1></div>
+ <div class="tallyBox"><span id="tally" aria-live="polite"></span><button id="reset">重做六题</button></div></div>
+ <div class="chapters" id="chapters" role="group" aria-label="选择试题"></div>
+ <section class="puzzle">
+   <div class="blueprint">
+    <div class="under"><span id="location"></span><span id="lamp"></span></div>
+    <button class="painting" id="expand" aria-label="放大桌面实机图"><img id="moment" alt=""><span id="spots" aria-hidden="true"></span><small>放大　↗</small></button>
+    <div class="frames" role="group" aria-label="对照决策前后画面">
+      <button data-screen="-1">决策前</button><button data-screen="0" disabled>甲 · 结算后</button><button data-screen="1" disabled>乙 · 结算后</button>
+    </div>
+    <div class="under"><span id="step"></span><a download id="tape" hidden>取这一走法的战录 ↗</a></div>
+    <p class="fine">画面来自 Windows 正式版。「甲」「乙」是手札加的落点标记，放大可看原图。棋盘顶端为第 1 列第 1 行，向右下加列，向左下加行。</p>
+   </div>
+   <div class="problem"><p class="rubric" id="number"></p><h2 id="prompt"></h2>
+    <p id="note"></p><h3 id="question" tabindex="-1"></h3>
+    <div id="choices" role="group" aria-labelledby="question"></div>
+    <div id="answer" hidden aria-live="polite"><h3 id="verdict"></h3><p id="explain"></p>
+       <p class="fine">下方链接可下载两条战录。切换甲、乙，比较各自的结算画面。</p>
+       <div id="twoways"></div>
+    </div>
+    <div class="pager"><button id="back">← 上一题</button><button class="gilt primary" id="next">下一题 →</button></div>
+   </div>
+ </section>
+ <section id="finish" hidden aria-live="polite"><p class="rubric">六题完成</p><h2 id="result"></h2>
+ <p>点题名回看两条走法，或在游戏内验证同一局面。</p>
+ </section>
+ <footer>
+ <div><h3>在游戏里复盘</h3><p>下载任意一份战录。打开「编年史」里的「打开战录」，选中 JSON，定位到标注的决策步，用右方向键看最后一至两手。每份记录从原始起点重建，停在本题结算处。</p></div>
+ <div><h3>键盘速查</h3><p>数字 1、2 选甲、乙，0 回看出牌前的局面。左右方向键换题，Esc 关闭大图。成绩只记录本页第一次选择，刷新后清空。</p></div>
+ </footer>
+</main>
+<dialog id="large" aria-label="实机大图"><form method="dialog"><button aria-label="关闭大图">关闭　×</button></form><img src="../../screenshots/v1.0/native/lessons/jar-start.jpg" alt="天阶渡 · 钩线落点"><p></p></dialog>
+</body>
+</html>

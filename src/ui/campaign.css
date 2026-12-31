@@ -1,0 +1,92 @@
+.hub.role2 .land{background-image:url('/art/scribe.webp')}
+.hub.role2 .land:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0512168a,transparent 54%)}
+.roles{gap:33px}
+.roles .medallion{width:149px;height:149px}
+.roles{top:237px}
+.journey-type{position:absolute;left:518px;top:680px}
+.journey-type button,.tales button,.pick-other button,.end-tools button,.archive-info button{padding:11px 16px;border-bottom:1px solid #d6a652af;background:linear-gradient(90deg,transparent,#061513b8 8%,#071517ce 86%,transparent);text-shadow:1px 2px 4px #000;font:26px var(--display);color:var(--gold2);gap:9px}
+.journey-type svg:last-child{width:23px}
+.tales{position:absolute;right:55px;bottom:45px;display:flex;gap:24px}
+.rite>em{display:block;padding:14px;background:#0b1514bc;font-style:normal;color:var(--gold2)}
+.tag[data-tag="符印"]{color:#d8b7ff}
+.card-tags .tag[data-tag="符印"]{color:#58265f}
+.battle.far .roomname{left:473px;max-width:242px}
+.battle.far .equipped{gap:3px}
+.battle.far .equipped .trinket{width:36px;height:36px}
+.map[data-act="2"]{background-image:linear-gradient(#0817168c,transparent 24%,#06141c33 70%,#061922c2),url('/art/map-rain.webp')}
+.map[data-act="3"]{background-image:linear-gradient(#280f07ab,transparent 20%,#1a000521 70%,#1d060ac2),url('/art/map-abyss.webp')}
+.equipped .more-relics{color:var(--gold);width:55px;font:bold 22px Georgia;background:#101c1ee6;border-radius:18px}
+.boss-info .next-imprint,.tip .mirror-note{color:#ffc29d}
+.boss-info .weather{color:#adeeda}
+.pick-other{position:absolute;bottom:54px;right:43px;display:flex;align-items:center;gap:12px}
+.pick-other button{font:19px var(--text)}
+.pick .reward-relic{min-height:110px;align-items:center}
+.station,.sky-end{background-position:center;background-size:cover}
+.station.inn-1{background-image:linear-gradient(90deg,transparent 43%,#071318ed 72%,#071317f7),url('/art/inn-rain.webp')}
+.station.inn-2{background-image:linear-gradient(90deg,transparent 43%,#170f0df0 72%,#170e0aef),url('/art/inn-abyss.webp')}
+.station.inn-3{background-image:linear-gradient(90deg,transparent 35%,#091618fa 72%,#08161afa),url('/art/ending.webp')}
+.station article{position:absolute;right:74px;width:522px;inset-block:122px 47px;display:flex;flex-direction:column;justify-content:space-around;text-shadow:0 2px 5px #050709}
+.station .pass,.vault,.lodge,.sky-end footer,.end-tools,.archive-info,.achievement,.score-line{display:flex;align-items:center}
+.medal{width:103px;height:103px;object-fit:contain;filter:drop-shadow(1px 2px 6px #0509098c)}
+.pass{gap:20px;font-size:20px;letter-spacing:2px;color:#e7c388}
+.pass h1{font:72px/1.18 var(--display);letter-spacing:5px;color:#ffdf98}
+.station article p,.cross span{font:21px/1.6 var(--text);color:#eedcb9}
+.vault{justify-content:space-between;gap:24px;background:linear-gradient(90deg,transparent,#d79f4312,transparent);border-block:1px solid #c696526b;padding:20px 5px}
+.vault strong,.end-reward b{font:bold 42px Georgia;color:var(--gold)}
+.vault small{font-size:19px}
+.lodge{justify-content:space-between;color:var(--gold2);font-size:20px}
+.cross{flex-direction:column;padding:15px 13px;gap:6px;border:1px solid #edc27787;box-shadow:inset 0 0 0 5px #09131442,inset 0 0 0 6px #efc0732f}
+.cross.safe{background:linear-gradient(120deg,#21635a8f,#16383295)}
+.cross.gamble{background:linear-gradient(120deg,#ad4428bd,#641c17c7)}
+.cross strong{font:34px var(--display);letter-spacing:1px;color:#ffdf98}
+.cross span{font-size:18px;line-height:1.58}
+.sky-end{background-image:linear-gradient(180deg,#29120a4a 0,#13080500 47%,#0e131415 65%,#100b06bb),url('/art/ending.webp')}
+.epilogue{position:absolute;inset:168px auto auto 67px;width:530px;text-shadow:1px 3px 7px #1c0804,0 0 20px #270f07}
+.epilogue:before{content:"";position:absolute;inset:-40px -60px -40px -90px;background:radial-gradient(ellipse at 31% 48%,#190d07b0,transparent 67%);z-index:-1}
+.epilogue{isolation:isolate}
+.epilogue h1{font:98px var(--display);color:#ffecb3;letter-spacing:6px}
+.epilogue p{font-size:23px;line-height:1.7;max-width:410px;margin-top:16px;color:#fff5d6;font-weight:650}
+.sky-end footer{position:absolute;inset:auto 0 0;min-height:180px;justify-content:space-between;padding:22px 50px;background:linear-gradient(90deg,#101b1cef,#101311e3);box-shadow:inset 0 6px #0003,inset 0 7px #d6994e93}
+.sky-end footer h2{font:41px var(--display);color:var(--gold2)}
+.sky-end footer p{font-size:21px;margin:9px 0}
+.sky-end footer span{font-size:18px;color:var(--green)}
+.end-reward{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.end-reward b{font-size:32px}
+.end-tools,.archive-info{gap:16px}
+.medals,.mode-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.achievement{gap:18px;padding:14px;background:linear-gradient(90deg,#070e0fb0,transparent);border-bottom:1px solid #b2844c53}
+.achievement p,.score-lore,.record-detail p,.record span,.mode-choices button p{font-size:19px;line-height:1.6;color:#ebd5b0}
+.achievement:not(.lit) .medal{filter:grayscale(1) brightness(.54)}
+.achievement:not(.lit) h4{color:#bcbda9}
+.achievement h4{margin-bottom:6px}
+.archive-info{justify-content:space-around;margin-bottom:18px}
+.replay-tools{display:flex;gap:20px;align-items:center;padding:12px 18px;background:#07151488}
+.replay-tools button{padding:9px;color:#ffdb8c;border-bottom:1px solid #705438}
+.replay-tools small{margin-left:auto;color:#a1cdbe}
+#frame.playback{background:#020809}
+#frame.playback :is(#world,#ui,#fx,#aim){transform-origin:top center;transform:scale(.91)}
+#frame.playback .shake{animation:none}
+.transport{position:absolute;bottom:0;inset-inline:0;z-index:48;height:82px;display:flex;align-items:center;justify-content:center;gap:19px;background:#0d1c1d;border-top:1px solid #bf985b}
+.transport button{font-size:21px;min-height:50px;padding:5px 14px;color:var(--gold)}
+.transport button:hover{background:#1f322e}
+.transport button.tape-toggle{font-weight:600;color:var(--ink);background:#e6bf7f;min-width:98px}
+.transport label{display:flex;flex-direction:column;font-size:18px;gap:3px;width:476px}
+.transport input{accent-color:#ffce77}
+.transport b{font:23px Georgia;color:var(--gold);min-width:120px}
+.empty-ledger{text-align:center;color:#edd8b8;padding:38px}
+.record,.score-line{width:100%;justify-content:space-between;text-align:left;gap:21px;border-bottom:1px solid #af8c5f65;padding:21px 27px}
+.record:hover{background:#1e302b}
+.record .face{width:68px;height:68px;border:2px solid #d39f51}
+.record div{flex:1}
+.record b,.score-line b,.mode-choices button b{color:var(--gold2)}
+.record span{display:block;margin-top:5px}
+.record-detail p{margin:12px 0}
+.record-detail .relics-grid{margin:28px 0}
+.record-detail .codebar{display:flex;gap:25px}
+.record-detail .codebar input{background:#041011a8;border:1px solid #b58853;padding:12px;flex:1}
+.mode-choices button{padding:33px 18px;flex-direction:column;gap:16px;min-height:375px;border:1px solid #daab645c;background:linear-gradient(0deg,#030b0e85,transparent),radial-gradient(ellipse at top,#f1a14b26,transparent)}
+.mode-choices button:hover:not(:disabled){border-color:#eac265;background-color:#20403d}
+.mode-choices .medal{width:146px;height:146px}
+.mode-choices button b{font-family:var(--display);font-size:28px;margin-top:12px}
+.mode-choices button:disabled{opacity:.75}
+.settings .slider{min-height:52px}

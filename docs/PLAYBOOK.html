@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>烬海悬灯 · 破钟手札</title>
+<style>
+@font-face{font-family:brush;src:url(../assets/fonts/brush.woff2)}
+@font-face{font-family:song;src:url(../assets/fonts/song.woff2)}
+:root{color-scheme:dark;--gold:#edc47d;--muted:#c9b797;--ivory:#fff0cc;--mint:#86e9cf;--line:#ba96554f}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.65 song,"Microsoft YaHei",serif;color:var(--ivory);background:#081517}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(104deg,#071215ed,#0b1619ee 48%,#0e161bdc),url(../assets/art/atlas.webp) center/cover}
+main{width:min(1510px,100%);padding:22px 42px;margin:auto}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{font:47px/1.2 brush;color:var(--gold);white-space:nowrap}
+h2{font:clamp(32px,3vw,50px)/1.3 brush;color:var(--gold);margin:.22em 0 .35em}
+h3{font-size:18px;color:var(--mint);margin-bottom:5px}
+a,button{color:var(--gold);cursor:pointer}
+a{text-underline-offset:5px;text-decoration-color:#b083486e}
+button{background:transparent;font:inherit;border:none;padding:0}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+a:hover,button:enabled:hover{color:white}
+header,nav,footer,.line,.actions,.path{display:flex;flex-wrap:wrap;align-items:center;gap:11px 24px}
+header,.line,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+header span{font:14px Georgia;letter-spacing:3px;padding-left:16px;color:var(--muted)}
+nav button{border-bottom:2px solid transparent;padding-block:9px}
+nav [aria-pressed=true]{border-color:#e96d48;color:#ffe4ac}
+.path{gap:0;padding:14px 0 3px;justify-content:space-between}
+.path i{flex:1;border-top:1px dashed #82623f;min-width:8px;margin-inline:13px}
+.path button{font-size:17px;color:#ae9f87;white-space:nowrap}
+.path button[aria-current=true]{color:var(--gold)}
+.path button[aria-current=true]:before{content:'◆';font-size:13px;color:#e96944;margin-right:8px}
+.lead{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:10px 0 17px;color:var(--muted)}
+#seed{font:22px Georgia;color:var(--mint);letter-spacing:1px;padding-left:4px;user-select:all}
+#match{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(315px,1fr);gap:clamp(22px,2.6vw,42px);align-items:start}
+#board{position:relative;aspect-ratio:1.6;border:1px solid #ac8f5d8a;overflow:hidden;background:#0b1719;box-shadow:0 14px 38px #0005}
+#board:before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(#0013193b,#0c151875),var(--room) center/cover}
+#board svg{position:absolute;inset:0;width:100%;height:100%}
+#board .pin{position:absolute;z-index:2;left:14px;top:13px;font-size:15px;background:#061719e3;color:var(--gold);padding:3px 11px}
+#board .opener{position:absolute;inset:0;display:grid;place-content:center;font:clamp(35px,4vw,66px) brush;color:var(--ivory);background:#0b141825;text-shadow:1px 3px 9px #080606}
+#board .opener img{margin:0 auto 6px;width:clamp(90px,11vw,165px);filter:drop-shadow(0 4px 18px #201b18)}
+#board .choices{display:flex;position:absolute;inset:15% 8% 10%;gap:4%;align-items:center;justify-content:center}
+#board figure{margin:0;color:var(--ivory);text-align:center;max-width:31%;background:#101919e6}
+figure img{width:100%;display:block}
+figure figcaption{padding:10px 0;font-size:clamp(14px,1.4vw,21px)}
+figure.chosen{outline:3px solid var(--gold);transform:translateY(-9px);box-shadow:0 3px 28px #eac27155}
+.line{color:var(--muted);font-size:15px}
+.line strong{color:var(--mint);font-size:17px;font-weight:400}
+#status{min-height:37px;padding-top:8px;gap:6px}
+#hand{display:flex;gap:6px;padding:12px 0 4px;flex-wrap:wrap}
+#hand span{padding:5px 9px;border:1px solid #be96533f;color:#dbcfb4;font-size:15px;background:#0d1b1ec4;white-space:nowrap}
+#hand .chosen{border-color:#ffc85f;background:#71341d88;color:#ffdf9d}
+#hand b{color:var(--mint);font:15px Georgia;margin-left:5px}
+aside{padding-top:6px}
+#order{font:22px Georgia;color:var(--gold)}
+kbd{display:inline-block;vertical-align:middle;font:22px Georgia;border-radius:5px;border:1px solid #e4c179;color:#ffda8f;margin-right:13px;padding:7px 11px;background:#32261ace}
+#note{min-height:3.5em}
+#outcome{border-block:1px solid var(--line);padding:13px 0 15px;margin:18px 0 15px;color:var(--ivory);min-height:111px}
+#formula{font-size:16px;color:var(--gold);padding-top:5px}
+.actions{margin-top:9px;justify-content:space-between;gap:10px}
+.actions button{padding:8px 18px;border:1px solid #cda36477}
+.actions #forward{color:var(--ivory);background:#872d21;border-color:#e49c5b}
+#pos{display:block;accent-color:#e8bc74;width:100%;margin:0;height:28px;cursor:pointer}
+.hint{font-size:14px;color:var(--muted);margin-top:13px}
+footer{border-top:1px solid var(--line);margin-top:17px;padding-top:14px;color:var(--muted);font-size:15px}
+footer p{flex:1 1 62%}
+footer div{display:flex;flex-wrap:wrap;gap:18px}
+@media(min-width:1051px) and (max-height:800px){main{padding-block:12px 8px}header{padding-bottom:6px}h1{font-size:39px}.path{padding-top:8px}.lead{margin:3px 0 9px}#hand{padding:3px 0;gap:4px}#hand span{padding:3px 6px}#status{padding-top:3px;min-height:32px}aside{padding-top:0}#outcome{margin:10px 0 9px;min-height:75px}.actions button{padding:6px 14px}#board{aspect-ratio:1.69}}
+@media(max-width:1050px){main{padding:18px 22px}#match{grid-template-columns:minmax(0,1.45fr) minmax(285px,1fr)}.path i{margin-inline:6px}.path button{font-size:15px}header{gap:4px}.actions button{padding:6px 10px}#outcome{min-height:75px}#status{font-size:14px}}
+@media(max-width:830px){#match{display:flex;flex-direction:column;gap:6px}#match>*,aside{width:100%}h1{font-size:36px}.lead{display:block}.path{justify-content:flex-start;gap:6px 15px}.path i{display:none}#outcome,#note{min-height:0}.lead{margin-bottom:9px}nav{gap:4px 14px}nav button{font-size:15px}#hand{padding:5px 0}#hand span{font-size:14px;padding:3px 6px}}
+@media(max-width:550px){main{padding:14px}header span{display:none}.lead p:last-child{margin-top:8px}#board .pin{font-size:11px;left:6px;top:4px;padding:2px 4px}.line strong{font-size:15px}figure figcaption{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>破钟手札<span>WICKBOUND SKIES</span></h1></div>
+<nav id="tabs" aria-label="复盘路线"></nav>
+</header>
+<div class="path" id="path" aria-label="跳到房间"></div>
+<div class="lead"><p>营地按 Esc，开启纯静思，输入种子 <span id="seed"></span></p><p id="caption"></p></div>
+<div id="match">
+ <section>
+ <div id="board" aria-label="出牌前的等距落点示意"></div>
+ <div class="line" id="status"></div><div id="hand"></div>
+ </section>
+ <aside>
+ <div class="line"><strong id="room"></strong><span id="order"></span></div>
+ <h2 id="action"></h2><p id="note"></p>
+ <div id="outcome" aria-live="polite"><h3>操作后</h3><p id="result"></p><p id="formula"></p></div>
+ <input id="pos" type="range" min="0" aria-label="步骤">
+ <div class="actions"><button id="back">← 上一步</button><button id="boss">直接看首领</button><button id="forward">下一步 →</button></div>
+ <p class="hint">用 ← → 逐步查看。金环标记点击处，红边标记敌袭。牌名左边是此刻的手牌序号，右边是费用。图中单位旁的数字为当前体力。</p>
+ </aside>
+</div>
+<footer><p>这是从实机操作记录复算的战术示意图。复现时使用未锻造、保底计数为零的新档，按顺序出牌和领奖。改动会影响抽牌与宝箱。手札独立运行，不读写游戏存档。</p>
+<div><a href="../screenshots/compare.html">实机画册</a><a href="../media/WickboundSkies-Bell.mp4">破钟录像</a><a href="QA.md">验证记录</a></div></footer>
+</main>
+<script src="playbook-data.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const all=globalThis.WICK_ROUTES
+const text=(id,t)=>$(id).textContent=t
+const fmt=n=>String(n).padStart(2,'0')
+let route=all[0],index=0
+const env=({room,stage})=>stage==='victory'?'atlas':stage==='map'?'atlas':room===5?'tea':room===10?'eclipse':[2,7].includes(room)?'jade-storm':[4,9].includes(room)?'kiln':'cloudsea'
+const xy=p=>[400+(p%7-Math.floor(p/7))*51,256+(p%7+Math.floor(p/7)-6)*26]
+function diagram(step){
+ const b=step.before
+ const floor=b.floors.split('|')
+ let plate='',figures='',numbers='',marker=''
+ for(let p=0;p<49;p++){
+  const [x,y]=xy(p),edge=Math.min(p%7,6-p%7,Math.floor(p/7),6-Math.floor(p/7))
+  const fill=({火:'#ae4220',油:'#0b715d',电:'#3b5f95',水:'#1d5668'})[floor[p]]|| (edge<b.rings?'#7e3920':'#273431')
+  const stroke=b.alerts.includes(p)?'#fc6052':p===18&&b.ward?'#f9c579':'#817152'
+  const diamond='M '+(x-50)+' '+y+' l50 -25 50 25 -50 25Z'
+  plate+='<path data-cell="'+p+'" d="'+diamond+'" stroke="'+stroke+'" stroke-width="'+(b.alerts.includes(p)?3:1)+'" fill="'+fill+'"/>'
+  const u=b.units.find(u=>u.p===p)
+  if(!u&&floor[p]&&!b.units.some(z=>{const [ux,uy]=xy(z.p);return Math.abs(ux+31-x)<24&&Math.abs(uy-32-y)<17}))plate+='<text x="'+x+'" y="'+(y+6)+'" fill="#f3d8a7" font-size="15">'+floor[p]+'</text>'
+  if(step.p===p)marker='<g id="target" data-p="'+p+'"><path d="'+diamond+'" fill="#f5c76435" stroke="#ffe5a1" stroke-width="5"/><ellipse cx="'+x+'" cy="'+y+'" rx="23" ry="13" fill="#221c12a6" stroke="#ffcc5a" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff4af"/></g>'
+ }
+ for(const u of [...b.units].sort((a,b)=>xy(a.p)[1]-xy(b.p)[1])){
+  const [x,y]=xy(u.p)
+  const size=u.kind==='keg'?56:u.kind==='king'?101:78
+  figures+='<g transform="translate('+x+' '+y+')"><title>'+u.name+' '+u.hp+'</title><ellipse cy="-2" rx="29" ry="12" fill="#0006"/><image href="../assets/units/'+u.kind+'.webp" x="'+(-size/2)+'" y="'+(-size+4)+'" width="'+size+'" height="'+size+'" preserveAspectRatio="xMidYMax meet"/></g>'
+  numbers+='<g transform="translate('+x+' '+y+')"><rect x="14" y="-40" width="35" height="19" rx="5" fill="#081316eb"/><text x="31" y="-26" font-size="15" fill="'+(['duelist','lamp'].includes(u.kind)?'#8bf6db':'#ffdfb4')+'">'+u.hp+'</text></g>'
+ }
+ return '<svg viewBox="0 0 800 500" text-anchor="middle" font-family="Georgia, Microsoft YaHei, sans-serif">'+plate+figures+numbers+marker+'</svg>'
+}
+function show(r,i){
+ route=r
+ index=Math.max(0,Math.min(r.steps.length-1,i))
+ const step=r.steps[index],b=step.before,room=r.route.find(a=>a.id===step.room).name
+ history.replaceState(null,'','#'+r.key+'-'+(index+1))
+ ;[...$('tabs').children].forEach((button,j)=>button.setAttribute('aria-pressed',String(all[j]===route)))
+ $('path').innerHTML=r.route.map(a=>'<button data-id="'+a.id+'" aria-current="'+(a.id===step.room)+'">'+a.name+'</button>').join('<i></i>')
+ text('seed',r.seed);text('caption',r.caption)
+ text('room',room+(b?'　回合 '+step.turn:''))
+ text('order',fmt(index+1)+' / '+fmt(r.steps.length))
+ $('action').innerHTML=(step.key?'<kbd>'+step.key+'</kbd>':'')+step.action
+ text('note',step.note)
+ text('result',step.result||'进入'+room+'。')
+ text('formula',step.formula||'')
+ $('back').disabled=!index;$('forward').disabled=index===r.steps.length-1
+ $('pos').max=r.steps.length-1;$('pos').value=index
+ $('board').style.setProperty('--room','url(../assets/art/'+env(step)+'.webp)')
+ const top='<div class="pin">'+(b?'操作前 · 落点示意':room)+'</div>'
+ $('board').innerHTML=top+(b?diagram(step):step.options?'<div class="choices">'+step.options.map((x,n)=>'<figure class="'+(step.selected===n?'chosen':'')+'"><img alt="" src="../assets/card/'+x.id+'.webp"><figcaption>'+x.card+'</figcaption></figure>').join('')+'</div>':'<div class="opener">'+(step.relic!=null?'<img alt="" src="../assets/relic/'+step.relic+'.webp">':'')+step.action+'</div>')
+ $('status').innerHTML='<strong>体力 '+step.hp+' / 40</strong>'+(b?'<span>灵火 '+b.energy+'　狂潮 '+b.meter+'　连携 '+b.chain+'</span>':'<span>营地 '+step.gold+'</span>')+'<span>可落袋 '+step.stake+'</span>'
+ $('hand').innerHTML=b?b.hand.map((c,i)=>'<span class="'+(step.selected===i?'chosen':'')+'">'+(i+1)+'　'+c.card+'<b>'+c.cost+'</b></span>').join(''):''
+}
+all.forEach(r=>{const button=document.createElement('button');button.textContent=r.title;button.onclick=()=>show(r,0);$('tabs').appendChild(button)})
+$('path').onclick=e=>{if(e.target.dataset.id)show(route,route.steps.findIndex(s=>s.room===Number(e.target.dataset.id)))}
+$('boss').onclick=()=>show(route,route.steps.findIndex(s=>s.room===10&&s.before))
+$('back').onclick=()=>show(route,index-1)
+$('forward').onclick=()=>show(route,index+1)
+$('pos').oninput=e=>show(route,Number(e.target.value))
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(route,index+(e.key==='ArrowLeft'?-1:1))}
+})
+function openPage(){
+ const [id,at]=location.hash.slice(1).split('-')
+ show(all.find(r=>r.key===id)||all[0],(Number.parseInt(at,10)||1)-1)
+}
+window.addEventListener('hashchange',openPage)
+openPage()
+</script>
+</body>
+</html>

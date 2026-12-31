@@ -1,0 +1,326 @@
+{
+  "offset": 51001,
+  "count": 80,
+  "modes": "tactician,navigator",
+  "workers": 6,
+  "experiments": {
+    "cost": {
+      "roles": [
+        2
+      ],
+      "edits": {
+        "catalog": [
+          [
+            "card('转星',1,",
+            "card('转星',2,"
+          ]
+        ]
+      }
+    },
+    "a": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          3,
+          1,
+          68,
+          60,
+          65
+        ]
+      },
+      "edits": {}
+    },
+    "b": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          3,
+          0,
+          68,
+          1,
+          66
+        ]
+      },
+      "edits": {}
+    },
+    "c": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          64,
+          3,
+          0,
+          68,
+          1,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "d": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          69,
+          3,
+          1,
+          68,
+          3,
+          66
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "e": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          3,
+          1,
+          68,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "f": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          3,
+          3,
+          0,
+          68,
+          1,
+          66
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    },
+    "g": {
+      "roles": [
+        2
+      ],
+      "deck": {
+        "2": [
+          60,
+          62,
+          61,
+          63,
+          64,
+          3,
+          0,
+          68,
+          60,
+          65
+        ]
+      },
+      "edits": {
+        "effects": [
+          [
+            "source.shield(5)",
+            "source.shield(3)"
+          ],
+          [
+            "relic(24,1.5",
+            "relic(24,1.25"
+          ]
+        ],
+        "cards": [
+          [
+            "r.mark(p,v(12,16))",
+            "r.mark(p,v(9,13))"
+          ],
+          [
+            "r.mark(p,v(10,14));r.mark(step(p,d),v(10,14))",
+            "r.mark(p,v(7,11));r.mark(step(p,d),v(7,11))"
+          ],
+          [
+            "'lock');r.shield(7)",
+            "'lock');r.shield(5)"
+          ],
+          [
+            "r.shield(6);r.mark(start,v(10,15))",
+            "r.shield(3);r.mark(start,v(7,11))"
+          ],
+          [
+            "r.mark(step(p,d),v(9,13))",
+            "r.mark(step(p,d),v(7,11))"
+          ]
+        ]
+      }
+    }
+  }
+}
