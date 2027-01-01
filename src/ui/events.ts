@@ -1,5 +1,5 @@
-import {dailyEntry,spendable,blindCost, classes, contracts, departure, seedOK, hasPact, loadSlot, mapOf, names, pactNames, relics, share, slots, tags, visions, type Save} from '../sim'
-import {btn, cardArt, coin, face, icon, relicRow, top, trinket} from './art'
+import {dailyEntry,entryRelics,spendable,blindCost, classes, contracts, departure, seedOK, hasPact, loadSlot, mapOf, names, pactNames, relics, share, slots, tags, visions, type Save} from '../sim'
+import {btn,itemFor,displayTag,displayRules,cardArt, coin, face, icon, relicRow, top, trinket} from './art'
 
 export function eventScreen(s:Save,tab=0,filter=0){
  const r=s.game!,d=r.shop,a=r.stage==='stars'
@@ -11,11 +11,11 @@ export function eventScreen(s:Save,tab=0,filter=0){
  if(!d)throw Error('商贩未抵达')
  const title=`<p>只成交一次 · 消耗未落袋本金　${coin()} <b>${spendable(r)}</b> 可用</p>`
  if(d.done)return begin+title+`<div class="receipt">${icon('ScrollText')}<h2>${d.done}</h2><p>银货两讫。愿你一路有灯。</p></div>`+finish
- const modes=`<nav class="trade-tabs">${['交换遗物','定向购卡','赌一只暗匣'].map((t,i)=>btn('offer',t,i===tab?'lit':'',`data-i="${i}"`)).join('')}</nav>`
+ const modes=`<nav class="trade-tabs">${['交换遗物','定向购卡','启暗匣'].map((t,i)=>btn('offer',t,i===tab?'lit':'',`data-i="${i}"`)).join('')}</nav>`
  let goods=''
- if(!tab)goods=d.exchange<0?'<p>你已遍藏世间奇珍。</p>':`<div class="exchanged">${relicRow(d.exchange)}<p>交出下列一件，换取上方遗物</p></div><div class="options">${r.relics.map((id,i)=>btn('swap',trinket(id)+'<span>'+relics[id].name+'</span>','',`data-i="${i}"`,relics[id].desc)).join('')}</div>`
- if(tab===1)goods=`<div class="tagpicker">${tags.map((t,i)=>btn('interest',t,i===filter?'lit':'',`data-i="${i}"`)).join('')}</div><p>任取一张 · 每张 ${d.fee} 本金</p><div class="sale">${d.offers[filter].map((n,i)=>cardArt(n,`data-do="order" data-i="${i}" ${spendable(r)<d.fee?'disabled':''}`)).join('')}</div>`
- if(tab===2)goods=`<div class="blind"><img src="./props/chest.webp" alt="暗匣"><p>三成二空手而归，其余得一件未拥有遗物。<br>优先传说 · 离开后无法退换</p>${btn('blind','押 '+blindCost+' 本金','gold-btn',spendable(r)<blindCost||r.relics.length>=relics.length?'disabled':'')}</div>`
+ if(!tab)goods=d.exchange<0?'<p>你已遍藏世间奇珍。</p>':`<div class="exchanged">${relicRow(d.exchange)}<p>交出下列一件，换取上方遗物</p></div><div class="options">${r.relics.map((id,i)=>btn('swap',trinket(id)+'<span>'+relics[id].name+'</span>','',`data-i="${i}"`,displayRules(itemFor(id).desc))).join('')}</div>`
+ if(tab===1)goods=`<div class="tagpicker">${tags.map((t,i)=>btn('interest',displayTag(t),i===filter?'lit':'',`data-i="${i}"`)).join('')}</div><p>任取一张 · 每张 ${d.fee} 本金</p><div class="sale">${d.offers[filter].map((n,i)=>cardArt(n,`data-do="order" data-i="${i}" ${spendable(r)<d.fee?'disabled':''}`)).join('')}</div>`
+ if(tab===2)goods=`<div class="blind"><img src="./props/chest.webp" alt="暗匣"><p>三成二空手而归，其余得一件未拥有遗物。<br>优先传说 · 离开后无法退换</p>${btn('blind','付 '+blindCost+' 本金','gold-btn',spendable(r)<blindCost||r.relics.length>=entryRelics(r.entry)?'disabled':'')}</div>`
  return begin+title+modes+`<div class="goods">${goods}</div>`+finish
 }
 export function contractPanel(s:Save){
@@ -45,9 +45,9 @@ export function sharePanel(s:Save,seed:string,mode:'daily'|'endless'|'story'='st
  const e=r?.entry??(mode==='daily'?dailyEntry(day,s.role):{...departure(s,s.role,roll),mode})
  const title=e.mode==='daily'?'每日试炼 · '+e.day:e.mode==='story'?'三幕登阶':'无尽长阶'
  return `<div class="share-body">
- ${r?.classic?'<p>旧版旅程按原规则续玩，完成后可分享新旅程。</p>':!seedOK(e.seed)?'<p>下局种子超出上限，请在设置中输入 0 至 4294967295。</p>':`<h3>${r?'此行灯码':'下局灯码'}　·　${title}</h3>
+ ${r?.classic?'<p>旧版旅程按原规则续玩，完成后可分享新旅程。</p>':!seedOK(e.seed)?'<p>下局种子超出上限，请在设置中输入 0 至 4294967295。</p>':`<h3>${r?'此行灯码':'下局灯码'}　·　${title}${e.tier?' · 劫数 '+e.tier+' 阶':e.tier===undefined?' · 旧旅 1.0':''}</h3>
  <p>${classes[e.role].name}　·　种子 ${e.seed}　·　${pactNames(e.contracts).join(' / ')||'无契约'}</p>
  <div><input value="${share(e)}" readonly id="out-code" aria-label="分享码">${btn('copy','复制','gold-btn')}</div>`}
- <p>灯码绑定规则版本、职业、启程契约、锻造、保底和种子。<br>演练不改变秘金或登阶记录，同样出牌可重现结果。${!r&&s.last?'<br>历次旅程的灯码收在编年史中。':''}</p>
+ <p>灯码绑定规则版本、职业、劫数、契约、锻造、保底和种子。<br>演练不改变秘金或登阶记录，同样出牌可重现结果。${!r&&s.last?'<br>历次旅程的灯码收在编年史中。':''}</p>
  ${r?'请在空闲营地导入灯码。':`<div><input id="in-code" autocomplete="off" maxlength="81" placeholder="粘贴完整 WKS 灯码" aria-label="导入分享码">${btn('applyCode','演练','red-btn')}</div>`}</div>`
 }

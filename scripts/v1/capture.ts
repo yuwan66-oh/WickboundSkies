@@ -46,7 +46,7 @@ const quiet=['-nostdin','-hide_banner','-y','-loglevel','error']
 const call=(bin:string,args:string[])=>execFileSync(bin,args,{encoding:'utf8',windowsHide:true,maxBuffer:32000000})
 export const probe=(f:string)=>JSON.parse(call('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,codec_type,r_frame_rate,width,height,duration,sample_rate,channels,nb_frames:chapter=start_time,end_time:chapter_tags=title','-of','json',f]))
 type Cue={name:string;at:number}
-export async function camera(page:Page,dir:string,id:string){
+export async function camera(page:Page,dir:string,id:string,width=1600,height=900,audioMode:'aac'|'alac'='aac'){
  const client=await page.context().newCDPSession(page)
  const temp=join(dir,id),video=temp+'-raw.mp4',webm=temp+'.webm',stitched=temp+'-mix.mp4'
  const proc=spawn('ffmpeg',[...quiet,'-f','image2pipe','-framerate',String(FPS),'-vcodec','mjpeg','-i','pipe:0','-an','-c:v','libx264','-threads','7','-crf','16','-preset','veryfast','-g','60','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',video],{stdio:['pipe','ignore','pipe'],windowsHide:true})
@@ -80,7 +80,7 @@ export async function camera(page:Page,dir:string,id:string){
     if(proc.stdin.writableLength>30*1024*1024&&proc.stdin.writableNeedDrain)proc.stdin.once('drain',ack)
     else ack()
  })
- await client.send('Page.startScreencast',{format:'jpeg',quality:94,maxWidth:1600,maxHeight:900,everyNthFrame:1})
+ await client.send('Page.startScreencast',{format:'jpeg',quality:94,maxWidth:width,maxHeight:height,everyNthFrame:1})
  await page.waitForTimeout(260)
  const time=async()=>await page.evaluate(()=>performance.timeOrigin+performance.now())
  const mark=async(name:string)=>{
@@ -113,12 +113,15 @@ export async function camera(page:Page,dir:string,id:string){
    assert.ok(complete&&used>5&&fed>=used&&duration>1&&Math.abs(cut)<1)
    assert.ok(Math.abs(1-ratio)<.04,'录音时钟偏差 '+ratio)
    const soundFilter='atempo='+ratio.toFixed(7)+',atrim=start='+cue.toFixed(5)+':duration='+duration.toFixed(5)+',asetpts=PTS-STARTPTS,apad,atrim=duration='+duration.toFixed(5)+',afade=t=in:st=0:d=0.22,afade=t=out:st='+(duration-.42).toFixed(5)+':d=0.39,volume=7.8dB,alimiter=limit=0.80:level=false:latency=true'
-   call('ffmpeg',[...quiet,'-i',video,'-i',webm,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-ar','48000','-b:a','192k','-af',soundFilter,'-movflags','+faststart',stitched])
-   return {file:stitched,bytes:statSync(stitched).size,...timing}
+   // ALAC intermediates keep the post-mix samples intact and avoid one
+   // encoder delay per chapter. The joined reel gets a single AAC encode.
+   const audio=audioMode==='alac'?['-c:a','alac','-sample_fmt','s32p']:['-c:a','aac','-b:a','192k']
+   call('ffmpeg',[...quiet,'-i',video,'-i',webm,'-map','0:v','-map','1:a','-c:v','copy',...audio,'-ar','48000','-af',soundFilter,'-movflags','+faststart',stitched])
+   return {file:stitched,audioMode,bytes:statSync(stitched).size,...timing}
  }
  return {mark,stop}
 }
-export function assemble(dir:string,parts:Awaited<ReturnType<Awaited<ReturnType<typeof camera>>['stop']>>[],destination:string){
+export function assemble(dir:string,parts:Awaited<ReturnType<Awaited<ReturnType<typeof camera>>['stop']>>[],destination:string,info={width:1600,height:900,title:'烬海悬灯 · 三幕登阶'}){
  const cues:Cue[]=[]
  const concatFile=join(dir,'concat.txt'),metadata=join(dir,'cues.txt')
  let offset=0
@@ -132,11 +135,13 @@ export function assemble(dir:string,parts:Awaited<ReturnType<Awaited<ReturnType<
    text+='[CHAPTER]\nTIMEBASE=1/1000\nSTART='+m.at+'\nEND='+(cues[i+1]?.at??Math.round(offset*1000))+'\ntitle='+m.name+'\n'
  }
  writeFileSync(metadata,text)
- call('ffmpeg',[...quiet,'-f','concat','-safe','0','-i',concatFile,'-i',metadata,'-map','0:v','-map','0:a','-map_metadata','1','-map_chapters','1','-c','copy','-metadata','title=烬海悬灯 · 三幕登阶','-movflags','+faststart',destination])
+ const master=parts.every(p=>p.audioMode==='alac')
+ const codecs=master?['-c:v','copy','-c:a','aac','-b:a','256k','-af','volume=-3.8dB']:['-c','copy']
+ call('ffmpeg',[...quiet,'-f','concat','-safe','0','-i',concatFile,'-i',metadata,'-map','0:v','-map','0:a','-map_metadata','1','-map_chapters','1',...codecs,'-metadata','title='+info.title,'-movflags','+faststart',destination])
  const out=probe(destination)
  assert.equal(out.chapters.length,cues.length)
  assert.ok(Math.abs(Number(out.format.duration)-offset)<.4)
- assert.equal(out.streams[0].width,1600)
- assert.equal(out.streams[0].height,900)
+ assert.equal(out.streams[0].width,info.width)
+ assert.equal(out.streams[0].height,info.height)
  return out
 }

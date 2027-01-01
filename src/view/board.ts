@@ -1,7 +1,10 @@
-import { Application, Assets, Container, Filter, GlProgram, Graphics, Rectangle, Sprite, Text, Texture, UniformGroup } from 'pixi.js'
+import { Application, Assets, Container, Filter, GlProgram, Graphics, GraphicsContext, Rectangle, Sprite, Text, Texture, UniformGroup } from 'pixi.js'
 import vertex from './light.vert?raw'
 import fragment from './light.frag?raw'
-import { rainIndex,Y,X,windArrow,isBoss,bells,exposed, activeWarnings, at, burnedRings, cells, ALTAR, def, hero, incoming, iso, ISO, legal, nextRing, ring, STEP, warded, type Battle, type Fx, type Unit } from '../sim'
+import {prior,type Prior} from './director'
+import {Spectacle} from './spectacle'
+import {strokes} from './strokes'
+import { axes,vaneLine,rainIndex,Y,X,windArrow,isBoss,bells,exposed, activeWarnings, at, burnedRings, cells, ALTAR, def, hero, incoming, iso, ISO, legal, nextRing, ring, STEP, warded, type Battle, type Fx, type Unit } from '../sim'
 const color={ice:0x93ebff,gold:0xffd87b,jade:0x77ffe0,fire:0xff8930}
 const point=(p:number)=>iso(p)
 const props=['tile','brazier','fire','oil','cloud','halo']
@@ -94,6 +97,14 @@ function dirArrow(from:number,p:number){
 }
 export class Stage {
   app=new Application()
+  // A cast often leaves every warning and most HP labels untouched.
+  // Keep matching Pixi text nodes (and their raster textures) for the
+  // next state only, so a long endless run cannot grow this cache.
+  private labels=new Map<string,Text[]>()
+  private warningBack=new GraphicsContext().roundRect(-32,-12,64,24,7)
+    .fill({color:0x85090c,alpha:.97}).stroke({color:0xffbb8d,width:.8})
+  private plateBack=[76,116].map(width=>new GraphicsContext().roundRect(-width/2,-8,width,21,5)
+    .fill({color:0x130f0f,alpha:.94}).stroke({color:0xe7bc78,width:1,alpha:.84}))
   tex:Record<string,Texture>={}
   backdrop=new Container()
   floor=new Container()
@@ -111,6 +122,10 @@ export class Stage {
   private slabs:{p:number;body:Sprite;layer:number;tone:number}[]=[]
   private fronts:Sprite[]=[]
   private streaks:Sprite[]=[]
+  private rigs:{node:Sprite;gem:Sprite;x:number;y:number;p:number;hot:boolean}[]=[]
+  private spectacle!:Spectacle
+  private prior?:Prior
+  private applied?:Fx[]
   private held=false
   private glowAt=-1000
   private glowPower=0
@@ -136,6 +151,7 @@ export class Stage {
   reading=1
   reduced=false
   light=new UniformGroup({
+    shock:{value:new Float32Array(4),type:'vec4<f32>'},band:{value:new Float32Array(4),type:'vec4<f32>'},
     region:{value:1,type:'f32'},seconds:{value:0,type:'f32'},frenzy:{value:0,type:'f32'},flashPower:{value:0,type:'f32'},impactAge:{value:2,type:'f32'},accent:{value:new Float32Array([1,.65,.29]),type:'vec3<f32>'},strike:{value:new Float32Array([.5,.5]),type:'vec2<f32>'}
   })
   private sky!:Sprite
@@ -153,6 +169,8 @@ export class Stage {
     if(!gl)throw new Error('本机无法启动 WebGL2')
     canvas.dataset.api=gl.getParameter(gl.VERSION)
     const list:Record<string,string>={normal:'art/cloudsea',boss:'art/eclipse',elite:'art/jade-storm',trial:'art/kiln',rain:'art/rain',rainKing:'art/rain-king',abyss:'art/abyss',abyssKing:'art/abyss-king',eaves:'art/eaves',bridge:'art/bridge'}
+    for(const k of ['lantern','kiln','vane'])list['device-'+k]='units/'+k
+    for(const [i,k] of ['sword','lamp','scribe'].entries())list['cut'+i]='art/surge-'+k
     for(const k of actors)list[k]='units/'+(k==='hero0'?'duelist':k==='hero1'?'lamp':k==='hero2'?'scribe':k)
     for(const k of props)list[k]='props/'+k
     for(const k of ['seal','slash','flare','arc','glass','mandala','water','shards'])list[k]='fx/'+k
@@ -165,11 +183,15 @@ export class Stage {
       tx.source.autoGarbageCollect=false
       this.tex[k]=tx
     }))
-    this.glow=sparkTexture()
+    this.tex.spark=this.glow=sparkTexture()
+    Object.assign(this.tex,await strokes())
+    this.spectacle=new Spectacle(this.tex,canvas)
+    this.light.uniforms.shock=this.spectacle.shock
+    this.light.uniforms.band=this.spectacle.band
     const scene=this.app.stage
-    scene.addChild(this.backdrop,this.floor,this.terrain,this.danger,this.bolts,this.target,this.shadows,this.units,this.markers,this.nameplates,this.path,this.fx)
+    scene.addChild(this.backdrop,this.floor,this.terrain,this.danger,this.bolts,this.target,this.shadows,this.units,this.markers,this.nameplates,this.path,this.fx,this.spectacle.layer)
     scene.filterArea=new Rectangle(0,0,1600,900)
-    const f=new Filter({glProgram:GlProgram.from({vertex,fragment,name:'wickbound-lanterns'}),resources:{lanterns:this.light}})
+    const f=new Filter({glProgram:GlProgram.from({vertex,fragment,name:'wickbound-lanterns'}),resources:{lanterns:this.light,uCutA:this.tex.cut0.source,uCutB:this.tex.cut1.source,uCutC:this.tex.cut2.source}})
     scene.filters=[f]
     this.units.sortableChildren=true
     this.sky=sprite(this.backdrop,this.tex.normal,800,450,1620,912)
@@ -274,12 +296,13 @@ export class Stage {
     this.active=undefined
   }
   private warmed?:Battle
-  hide(){this.app.stop();this.active=undefined;this.shown=false}
+  hide(){this.app.stop();this.active=undefined;this.shown=false;this.spectacle.reset();this.prior=undefined;this.applied=undefined}
+  calm(){this.spectacle.reset();this.motions=[];clearLayer(this.fx);this.flash=this.glowPower=0;this.burstAt=-1000}
   draw(b:Battle,reduced:boolean,fast:boolean,refresh=false){
     this.reduced=reduced
     if(this.warmed&&!refresh&&JSON.stringify(b)===JSON.stringify(this.warmed)){
        this.warmed=undefined
-       this.active=b;this.shown=true;this.turnStamp=performance.now()
+       this.active=b;this.shown=true;this.turnStamp=performance.now();this.prior=prior(b);this.applied=b.effects
        for(const a of this.actors)a.u=b.units.find(u=>u.id===a.u.id)!
        this.animLength=reduced?0:fast?105:265
        this.tick()
@@ -288,7 +311,8 @@ export class Stage {
        return
     }
     this.warmed=undefined
-    const first=refresh||this.active!==b||!this.shown
+    const first=refresh||this.active!==b||!this.shown||this.applied===b.effects
+    this.applied=b.effects
     this.active=b;this.shown=true
     const flooded=b.act===2,hot=b.act===3
     this.sky.texture=this.tex[flooded?b.room==='boss'?'rainKing':'rain':hot?b.room==='boss'?'abyssKing':'abyss':b.room]??this.tex.normal
@@ -304,9 +328,21 @@ export class Stage {
     this.light.uniforms.frenzy=b.surge?1:0
     this.animLength=reduced?0:fast?105:265
     this.turnStamp=performance.now()
+    this.current=-1
     this.target.clear();this.path.clear();this.warning.clear();this.bolts.clear()
+    const previous=this.labels,labels=this.labels=new Map<string,Text[]>()
+    for(const stack of previous.values())for(const item of stack)item.removeFromParent()
+    const label=(parent:Container,x:number,y:number,str:string,px:number,c='#fff5db',shadow=3)=>{
+      const key=str+'|'+px+'|'+c+'|'+shadow
+      const available=previous.get(key)?.pop()
+      const item=available?put(parent,available,x,y):ink(parent,x,y,str,px,c,shadow)
+      const group=labels.get(key)
+      if(group)group.push(item)
+      else labels.set(key,[item])
+    }
     for(const layer of [this.terrain,this.units,this.markers,this.nameplates,this.shadows])clearLayer(layer)
-    if(first){this.flash=this.glowPower=0;this.burstAt=-1000;this.motions=[];clearLayer(this.fx)}
+    this.calm()
+    this.rigs=[]
     this.altar=undefined;this.marks=[]
     this.actors=[];this.fire=[];this.oil=[];this.currents=[]
     const warnings=activeWarnings(b),edge=burnedRings(b),next=nextRing(b)
@@ -318,18 +354,18 @@ export class Stage {
       if(t.gone)continue
       if(b.act===2&&Y(p)===rainIndex(b)){
         diamond(g,p,0x90d2e8,b.turn%2?.03:.16,0x8cecff,b.turn%2?1.4:2.6,.97)
-        if(X(p)===0)ink(this.markers,x-66,y-9,'雨',20,'#97f7ff')
+        if(X(p)===0)label(this.markers,x-66,y-9,'雨',20,'#97f7ff')
       }
       if(b.cracking?.includes(p)){
         diamond(g,p,0xdc470a,.4,0xffb149,3.2)
         g.moveTo(x-32,y+17).lineTo(x+4,y+7).lineTo(x-8,y-3).lineTo(x+30,y-19).stroke({color:0x2b1109,width:9})
         g.moveTo(x-32,y+17).lineTo(x+4,y+7).lineTo(x-8,y-3).lineTo(x+30,y-19).stroke({color:0xffb32b,width:3})
-        ink(this.markers,x-43,y-9,'裂',18,'#ffe087')
+        label(this.markers,x-43,y-9,'裂',18,'#ffe087')
       }
       if(b.refuge===p){
         const safe=sprite(this.terrain,this.tex.seal,x,y,137,67)
         safe.blendMode='add';diamond(g,p,0xffcb23,.16,0xffdf63,3.4)
-        ink(this.markers,x,y+13,'金羽',18,'#fffb8e')
+        label(this.markers,x,y+13,'金羽',18,'#fffb8e')
       }
       if(t.wet)diamond(g,p,0x14afda,.26,0x68b3d3,1,.87)
       if(t.oil){
@@ -339,7 +375,26 @@ export class Stage {
       if(t.rune){
         const mark=sprite(this.terrain,this.tex.mandala,x,y,132,66)
         mark.tint=t.rune.mode==='lock'?0xffad77:t.rune.mode==='storm'?0x62fcea:0xffceff
-        ink(this.markers,x-34,y+7,(t.rune.mode==='lock'?'锁':t.rune.mode==='storm'?'雷':'符')+t.rune.power,15,'#ffcaeb')
+        label(this.markers,x-34,y+7,(t.rune.mode==='lock'?'锁':t.rune.mode==='storm'?'雷':'符')+t.rune.power,15,'#ffcaeb')
+      }
+      if(t.device){
+        const k=t.device,heat=t.heat??0,covered=!!at(b,p),alert=warnings.some(w=>exposed(b,w,p))
+        const hue=k==='vane'?color.jade:k==='kiln'?heat?color.fire:0xffc06e:color.ice
+        const behind=b.units.some(u=>u.hp&&point(u.pos).x===x&&point(u.pos).y===y+74)
+        const ax=x+((covered||behind)?(x>800?-43:43):0),ay=y+(covered?-4:alert?-7:7)
+        const tx=this.tex['device-'+k]
+        const h=(covered||behind?47:k==='vane'?88:k==='kiln'?65:81)
+        g.ellipse(ax,ay,covered?18:33,covered?8:13).fill({color:0x23140d,alpha:.76}).stroke({color:hue,width:2.2})
+        const gem=sprite(this.terrain,this.glow,ax,ay-h*.43,h*1.25,h*1.1)
+        gem.blendMode='add';gem.tint=hue
+        const node=sprite(covered||behind?this.markers:this.units,tx,ax,ay,h*tx.width/tx.height,h,.93)
+        node.zIndex=y-1
+        this.rigs.push({node,gem,x:ax,y:ay,p,hot:heat>0})
+        if(k==='kiln'&&heat){
+          const embers=sprite(this.markers,this.tex.fire,ax,ay-h*.46,h*.58,h*.69,.96)
+          this.fire.push({node:embers,x:ax,y:ay,h:h*.69,p})
+          label(this.markers,ax+23,ay-23,String(heat),18,'#ffe6a4',5)
+        }
       }
       if(t.charge||t.trap)this.currents.push(p)
       if(ring(p)===next)diamond(this.warning,p,0xfa8621,.17,0xffb732,2.7,.86)
@@ -392,8 +447,8 @@ export class Stage {
               .fill(0xfff2bc).stroke({width:1.8,color:0x711018})
           }
         }
-        put(mark,new Graphics()).roundRect(-32,-12,64,24,7).fill({color:0x85090c,alpha:.97}).stroke({color:0xffbb8d,width:.8})
-        ink(mark,0,-1,text,17,'#fff8db',2)
+        put(mark,new Graphics(this.warningBack))
+        label(mark,0,-1,text,17,'#fff8db',2)
         mark.scale.set(this.reading)
 
       }
@@ -437,19 +492,25 @@ export class Stage {
       if(u.kind!=='keg'){
         const boss=isBoss(u)
         const width=boss?116:76
+        put(hp,new Graphics(this.plateBack[Number(boss)]))
         const bars=put(hp,new Graphics())
-        bars.roundRect(-width/2,-8,width,21,5).fill({color:0x130f0f,alpha:.94}).stroke({color:0xe7bc78,width:1,alpha:.84})
         bars.roundRect(-width/2+3,6,(width-6)*u.hp/u.max,4,2).fill(u.kind==='hero'?0x56ffd8:0xfd4833)
-        ink(hp,0,-1,u.hp+'/'+u.max,boss?16:14,'#fffbe9',2)
+        label(hp,0,-1,u.hp+'/'+u.max,boss?16:14,'#fffbe9',2)
         const info=plate?.info
-        if(info)ink(hp,0,-20,info,14,'#ffeba8',4)
+        if(info)label(hp,0,-20,info,14,'#ffeba8',4)
       }
       const start=b.effects.find(e=>e.kind==='move'&&e.uid===u.id)
       const hit=b.effects.some(e=>e.kind==='hit'&&e.uid===u.id&&e.value)
       const attack=b.effects.some(e=>e.kind==='attack'&&e.uid===u.id||e.kind==='cast'&&u.kind==='hero')
       this.actors.push({node,body,u,hp,hit,attack,dx,dy,from:!first&&start?.from!=null?start.from:u.pos})
     }
-    if(!first)this.perform(b.effects)
+    for(const stack of previous.values())for(const stale of stack)stale.destroy()
+    if(!first){
+      this.turnStamp=performance.now()
+      const special=this.spectacle.start(b,this.prior,fast,reduced,this.turnStamp)
+      this.perform(b.effects,special)
+    }
+    this.prior=prior(b)
     this.tick()
     this.app.start()
   }
@@ -496,7 +557,18 @@ export class Stage {
     if(expected){
       const changed=new Set<number>()
       for(const e of expected.effects){
-        if(['hit','spark','blast','trap','wind','oil','buff','move','rune','trigger'].includes(e.kind))changed.add(e.p)
+        if(['hit','spark','blast','trap','wind','oil','buff','move','rune','trigger','device'].includes(e.kind)||e.device)changed.add(e.p)
+        if(e.kind==='device'){
+          const {x,y}=point(e.p),tint=e.device==='vane'?color.jade:e.device==='kiln'?color.fire:color.ice
+          high.ellipse(x,y,58,27).stroke({color:0x281416,width:7})
+          high.ellipse(x,y,58,27).stroke({color:tint,width:3})
+        }
+        if(e.kind==='device'&&e.device==='vane'&&e.direction!=null){
+          const d=axes[e.direction],span=vaneLine(e.p,d).filter(q=>!b.tiles[q].gone)
+          if(d[0]+d[1]<0)span.reverse()
+          for(const q of span)diamond(g,q,color.jade,.18,color.jade,2.2,.94)
+          if(span.length>1)arrow(high,span[0],span.at(-1)!,color.jade,true)
+        }
       }
       for(const q of changed)diamond(g,q,color.gold,.27,0xffefad,3,.86)
       for(const a of b.units){
@@ -534,7 +606,7 @@ export class Stage {
   private animate(item:Container,duration:number,step:(x:number)=>void){
     this.motions.push({item,duration,step,birth:performance.now()})
   }
-  private perform(events:Fx[]){
+  private perform(events:Fx[],special:boolean){
     const start=events[0]
     this.flash=this.glowPower=0
     this.burstAt=-1000
@@ -543,9 +615,9 @@ export class Stage {
     if(impact){
       const {x,y}=point(impact.p)
       this.light.uniforms.strike=new Float32Array([x/1600,y/900])
-      this.flash=this.reduced?0:Math.min(.78,.16+impact.value!/85)
+      this.flash=this.reduced||special?0:Math.min(.78,.16+impact.value!/85)
       this.light.uniforms.accent=new Float32Array(impact.element==='雷'?[.29,.78,1]:impact.element==='符印'?[.86,.52,1]:impact.element==='火'?[1,.42,.13]:impact.element==='风'||impact.element==='推撞'?[.36,1,.76]:[1,.69,.31])
-      if(!this.reduced&&impact.value!>=60&&(impact.beats?.length??0)<2)this.burstAt=this.turnStamp
+      if(!special&&!this.reduced&&impact.value!>=60&&(impact.beats?.length??0)<2)this.burstAt=this.turnStamp
     }
     if(this.reduced)return
     const flourish=(p:number,key:string,w:number,offset:number,spin:number,delay=0)=>{
@@ -564,6 +636,8 @@ export class Stage {
     }
     let order=0
     for(const e of events){
+      if(e.kind==='device'&&order<12)flourish(e.p,e.device==='vane'?'slash':e.device==='kiln'?'flare':'arc',196,-34,.78,32*order++)
+      if(special)continue
       if(e.kind==='rune')flourish(e.p,'mandala',115,-8,.54)
       if(e.kind==='trigger'&&order<12)flourish(e.p,'shards',166,-31,-.44,40*order++)
       if(e.kind==='mirror')flourish(e.p,'glass',277,-49,1.2)
@@ -572,7 +646,7 @@ export class Stage {
       if(e.kind==='rainline')for(let j=-3;j<=3;j++)flourish(e.p+j,'water',145,-11,.41,25*(j+3))
     }
     const primary=events.find(e=>e.kind==='wind'||e.kind==='spark'||e.kind==='blast'||e.kind==='block'||e.kind==='perfect'||e.kind==='surge')
-    if(primary){
+    if(primary&&!special){
       const p=primary.kind==='wind'?primary.from??primary.p:primary.p
       if(primary.kind==='wind')flourish(p,'slash',233,-36,1.15)
       else if(primary.kind==='spark')flourish(p,'arc',193,-46,-.64)
@@ -581,6 +655,7 @@ export class Stage {
     }
     let i=0
     for(const e of events){
+      if(special&&e.kind!=='kill')continue
       if(e.kind==='blast'&&e.msg==='爆燃'&&e!==primary&&i<12)flourish(e.p,'flare',125,-26,.49,24*++i)
       if(e.kind==='spark'&&e!==primary&&i<12)flourish(e.p,'arc',87,-19,-.2,18*++i)
       if(e.kind==='hit'&&e.element==='推撞')flourish(e.p,'seal',137,-27,.8)
@@ -588,11 +663,13 @@ export class Stage {
         const a=point(e.p),tx=this.tex[e.msg],h=size[e.msg]
         const ghost=sprite(this.fx,tx,a.x,a.y+5,h*tx.width/tx.height,h,1)
         ghost.tint=0xffb071;ghost.blendMode='add'
-        this.animate(ghost,this.animLength*1.3,t=>{
+        this.animate(ghost,this.animLength*(special?1.8:1.3),t=>{
+          if(special)t=Math.max(0,(t-.38)/.62)
           ghost.alpha=.85*(1-t);ghost.rotation=-t*.42;ghost.y=a.y+5-26*t
         })
       }
     }
+    if(special)return
     const hot=events.filter(e=>['blast','hit','wind','spark','oil','kill','stun','perfect','surge'].includes(e.kind))
     for(const e of hot.slice(0,38)){
       const {x,y}=point(e.p),z=point(e.from??e.p)
@@ -638,7 +715,8 @@ export class Stage {
   private tick(){
     const b=this.active
     if(!b)return
-    const now=performance.now(),s=this.reduced?0:now/1000,age=now-this.turnStamp
+    const now=performance.now(),age=this.spectacle.tick(now,now-this.turnStamp)
+    const s=this.reduced?0:(this.turnStamp+age)/1000
     this.time=s
     this.light.uniforms.seconds=s
     this.light.uniforms.impactAge=this.reduced?2:Math.min(2,(now-this.burstAt)/(this.animLength<200?254:466))
@@ -696,6 +774,12 @@ export class Stage {
         body.rotation=(u.stun?-.12:.008*Math.sin(s*2+u.id))+(hit?-.086:attack?.06:0)*kick
       }
     }
+    for(const {node,gem,y,p,hot} of this.rigs){
+      const wave=Math.sin(p*3.1+s*3.53)
+      gem.alpha=(hot?.86:.54)+.15*wave
+      if(b.tiles[p].device==='lantern')node.y=y+2.7*wave
+      if(b.tiles[p].device==='vane')node.rotation=.032*wave
+    }
     for(const {node,h,p} of this.fire){
       node.height=h*(1+.13*Math.sin(p*s*.2+6*s)+.04*Math.sin(11*s+p))
       node.rotation=.07*Math.sin(s*5+p)
@@ -713,7 +797,7 @@ export class Stage {
       }
     }
     for(let i=this.motions.length-1;i>=0;i--){
-      const m=this.motions[i],t=(now-m.birth)/m.duration
+      const m=this.motions[i],t=(this.turnStamp+age-m.birth)/m.duration
       if(t>=1){m.item.destroy();this.motions.splice(i,1)}
       else m.step(Math.max(0,t))
     }

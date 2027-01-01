@@ -1,6 +1,6 @@
 import {aftermath,available,warded,iso,bankValue,burnedRings,chainAmp,classes,fatigue,hero,king,multiplier,nearMiss,nextRing,nextValue,risk,roads,mapOf,visions,names,atlasNames,goldOf,hasPact,learned,pactNames,type Room,type Run,type Save} from '../sim'
-import {btn,cardArt,coin,face,head,icon,relicRow,scrollTitle,summary,tagList,top,type Icon} from './art'
-import {chapterTitles,weatherHint,bells,imprintText,spendable} from '../sim'
+import {displayTag,btn,cardArt,coin,face,head,icon,relicRow,scrollTitle,summary,tagList,top,type Icon} from './art'
+import {chapterTitles,teaHeal,entryRelics,taleId,tales,weatherHint,bells,imprintText,spendable} from '../sim'
 import {modeNames} from './chronicle'
 import {crowdAtHorizon} from '../view/annotations'
 const particles=Array.from({length:34},(_,i)=>`<i style="left:${i*481%100}%;animation-duration:${9+i%11}s;animation-delay:-${i*23%21}s"></i>`).join('')
@@ -15,15 +15,16 @@ export function hub(s:Save,mode:keyof typeof modeNames='story'){
    ${btn('start','提灯出发','brush-btn')}
    <nav>${btn('forge',icon('Anvil')+'锻造')}${btn('book',icon('BookOpen')+'图鉴')}${btn('loadout',icon('Layers')+'起始牌组')}</nav>
    <div class="journey-type">${btn('modes',icon('Mountain')+' '+modeNames[mode]+icon('ChevronRight'))}</div>
+   ${mode!=='daily'?btn('trials',icon(s.profile.clears?'Zap':'LockKeyhole')+' 悬灯劫数 <em>'+(s.profile.clears?s.tier?'第 '+s.tier+' 阶':'无劫':'通关开启')+'</em>','tier-link'+(s.tier?' chosen':'')):''}
    <div class="tales">${btn('badges',icon('Crown')+' 徽章')}${btn('journal',icon('ScrollText')+' 编年史')}</div>
    <div class="rite">${mode==='daily'?'<em>每日试炼 · 禁用锻造与契约</em>':btn('contracts',icon('Feather')+' 启程契约 <em>'+ (pactNames(s.contracts).join(' · ')||'未签')+'</em>')}</div>
    <small class="v">v${__VERSION__}</small>
  </section>`
 }
-const placeIcon:Record<Room,Icon>={fight:'Swords',tea:'CupSoda',elite:'Skull',trial:'Flame',boss:'Crown',stars:'Orbit',trader:'Coins'}
-const placeType:Record<Room,string>={fight:'商路',tea:'休整',elite:'精英',trial:'缩圈试炼',boss:'首领',stars:'预见',trader:'交易'}
+const placeIcon:Record<Room,Icon>={fight:'Swords',tea:'CupSoda',elite:'Skull',trial:'Flame',boss:'Crown',stars:'Orbit',trader:'Coins',tale:'ScrollText'}
+const placeType:Record<Room,string>={fight:'商路',tea:'休整',elite:'精英',trial:'缩圈试炼',boss:'首领',stars:'预见',trader:'交易',tale:'悬灯奇遇'}
 function cashbox(r:Run){
-  return `<div class="bank-line"><span>未落袋 <b>${r.pot}</b> × ${multiplier(r)}</span><strong>${coin()} ${bankValue(r)}</strong>${btn('bank',r.locked?'已封押':'落袋','gold-btn',!r.pot||r.locked?'disabled':'',r.locked?'本金 '+r.locked+' 封押至首领，另有 '+spendable(r)+' 可交易':'存入营地')}</div>`
+  return `<div class="bank-line"><span>未落袋 <b>${r.pot}</b> × ${multiplier(r)}</span><strong>${coin()} ${bankValue(r)}</strong>${btn('bank',r.locked?'已封存':'落袋','gold-btn',!r.pot||r.locked?'disabled':'',r.locked?'本金 '+r.locked+' 封存至首领，另有 '+spendable(r)+' 可交易':'存入营地')}</div>`
 }
 export function mapScreen(s:Save,selected:number){
   const r=s.game!,route=mapOf(r),opts=available(r),n=route[selected]
@@ -42,7 +43,7 @@ export function mapScreen(s:Save,selected:number){
     const ready=opts.includes(i),seen=r.path.includes(i)
     return btn('node',`<i>${icon(seen?'Check':placeIcon[item.room])}</i><b>${item.name}</b>
      ${ready?`<span>${placeType[item.room]} ${item.gold?'+'+(goldOf(r,item,bonus(i))):''}</span>`:''}`,
-     `node ${risk(item)||item.room==='boss'?'hot':''} ${seen?'past':''} ${ready?'ready':''} ${i===selected?'current':''}`,
+     `node ${item.room==='tale'?'wonder':''} ${risk(item)||item.room==='boss'?'hot':''} ${seen?'past':''} ${ready?'ready':''} ${i===selected?'current':''}`,
      `data-i="${i}" style="left:${item.x}%;top:${item.y}%" ${!ready?'disabled':''}`)
   }).join('')
   const vision=r.stars?visions(r).find(x=>x.id===selected):null
@@ -51,16 +52,17 @@ export function mapScreen(s:Save,selected:number){
   const boss=['推离钟座破阵 · 半血召唤 · 狂暴缩圈','浮钟各分担 25% · 借雨跳电，推撞碎钟','下轮复刻末张攻击的形状 · 喂它单点牌']
   const first=['推敌入红格，借刀互殴','雨线每两轮扫过一行，熄火并导电','顺风推远，侧风折向 · 脚下断桥会坍塌']
   const info=vision?'已观测 · '+vision.kinds.map(k=>names[k]).join('、')+'　'+vision.rule:
+    n.room==='tale'?tales[taleId(r,selected)].subtitle+' · 灯下相逢，去留由你':
     n.room==='stars'?'免费观测两条前路的敌人和地形 · 不消耗连胜':
-    n.room==='trader'?'以奖池本金交易一次 · 换遗物、挑招式或赌暗匣':hard?(n.room==='trial'?'第 2 回合起外圈灼烧，混编精英':elite[a])+' · 三倍秘金 · 至少一张绝品':n.room==='fight'?(selected?hasPact(r.entry?.contracts,3)?'逆旅契 · 此战胜利不回血':'混编敌阵 · 胜后恢复 3 体力':'首战 · '+first[a]):n.room==='boss'?boss[a]:'无战斗 · 回血、淬炼、删牌三选一'
+    n.room==='trader'?'以奖池本金交易一次 · 换遗物、挑招式或启暗匣':hard?(n.room==='trial'?'第 2 回合起外圈灼烧，混编精英':elite[a])+' · 三倍秘金 · 至少一张绝品':n.room==='fight'?(selected?hasPact(r.entry?.contracts,3)?'逆旅契 · 此战胜利不回血':'混编敌阵 · 胜后恢复 3 体力':'首战 · '+first[a]):n.room==='boss'?boss[a]:'无战斗 · 回血、淬炼、删牌三选一'
   return `<section class="scene map landscape${r.layout??0}" data-act="${a+1}">
     <div class="dust">${particles}</div>
-    ${top(s,'',false)}${scrollTitle(chapterTitles[a])}<div class="atlas-label">${r.classic?'旧旅 · v0.2':atlasNames[r.layout!]}${r.entry?.mode==='endless'?' · 长阶 '+(r.lands!+1):r.entry?.mode==='daily'?' · 每日试炼':''}${r.practice?'　·　演练':''}</div>
+    ${top(s,'',false)}${scrollTitle(chapterTitles[a])}<div class="atlas-label">${r.classic?'旧旅 · v0.2':atlasNames[r.layout!]}${r.entry?.mode==='endless'?' · 长阶 '+(r.lands!+1):r.entry?.mode==='daily'?' · 每日试炼':''}${r.entry?.tier?' · 劫数 '+r.entry.tier+' 阶':''}${r.practice?'　·　演练':''}</div>
     <svg class="roads" viewBox="0 0 1600 900">${edges}</svg>${nodes}
     <footer><div class="route-info"><h3>${n.name} <small>${placeType[n.room]}${n.depth>3&&n.gold?'　·　首回合暮钟 −24':''}</small></h3><p>${info}</p></div>
        ${cashbox(r)}
-       <div class="route-go"><span>${r.locked?'押 '+r.locked+' 至首领 · ×'+r.pending:n.gold?'胜后可落袋 '+nextValue(r,n,bonus(selected)):'可安全落袋'}</span>
-       ${btn('enter',r.pot&&n.gold?'再赌一把':n.room==='tea'?'入座品茶':'前往','red-btn',`data-i="${selected}"`)}</div>
+       <div class="route-go"><span>${r.locked?'封存 '+r.locked+' 至首领 · ×'+r.pending:n.gold?'胜后可落袋 '+nextValue(r,n,bonus(selected)):'可安全落袋'}</span>
+       ${btn('enter',n.room==='tea'?'入座品茶':n.room==='tale'?'赴约':r.pot?'携金前往':'前往','red-btn',`data-i="${selected}"`)}</div>
     </footer>
   </section>`
 }
@@ -87,7 +89,7 @@ export function boardUI(s:Save){
   }
   return `<section class="scene battle ${far?'far':''}">
     ${top(s,n.name+' · 回合 '+b.turn)}
-    <div class="combo"><b>${b.chain} 连携</b><strong>×${Number(chainAmp(b).toFixed(2))}</strong><span>${b.history.slice(-5).join(' › ')||'交替标签升倍率'}</span></div>
+    <div class="combo"><b>${b.chain} 连携</b><strong>×${Number(chainAmp(b).toFixed(2))}</strong><span>${b.history.slice(-5).map(displayTag).join(' › ')||'交替标签升倍率'}</span></div>
     ${lesson?`<aside class="lesson"><strong>${icon('Feather')} ${b.history.length&&injuries&&(!b.role||b.history.length>1)?'避其锋芒':b.role===2?'沿路布阵':b.role?'引火入阵':'借刀互殴'}</strong><p>${lesson}</p>${btn('skipLesson','跳过提示')}</aside>`:''}
     <div class="tools">
       ${btn('veil',icon('Eye')+' 透视 <kbd>Alt</kbd>','veil-toggle','aria-pressed="false"','按住 Alt 查看地面，点击固定')}
@@ -123,7 +125,7 @@ export function chestScreen(s:Save){
     <p class="lead">${mapOf(r)[r.path.at(-1)!].name} 已过　秘金 +${r.lastReward} 进入奖池</p>
     <div class="shine"></div>
     ${btn('chest','<img src="./props/chest.webp"><span>启封宝箱</span>','box')}
-    <div class="chest-note">${r.relics.length>=42?'遗物齐集 · 另得本金和体力':'遗物与选牌'} · 5% 三连选 · 第 ${20-(r.drawPity??s.profile.pity)} 箱内保底</div>
+    <div class="chest-note">${r.relics.length>=(r.classic?24:entryRelics(r.entry))?'遗物齐集 · 另得本金和体力':'遗物与选牌'} · 5% 三连选 · 第 ${20-(r.drawPity??s.profile.pity)} 箱内保底</div>
     ${cashbox(r)}
   </section>`
 }
@@ -143,7 +145,7 @@ export function teaScreen(s:Save){
     ${top(s,'',false)}<div class="steam"></div>
     <div class="tea-choices">${head(mapOf(r)[5].name)}<p>${r.restAction||'灯还温着，且在此歇一回。'}</p>
     ${r.restAction?'':`<div class="tea-list">
-       ${btn('heal',icon('Heart')+'温茶回春 <em>恢复 '+(learned(r).includes(8)?26:20)+' 体力</em>','',r.hp===r.max?'disabled':'')}
+       ${btn('heal',icon('Heart')+'温茶回春 <em>恢复 '+teaHeal(r)+' 体力</em>','',r.hp===r.max?'disabled':'')}
        ${btn('upgrade',icon('ArrowUp')+'金箔淬炼 <em>强化一张牌</em>')}
        ${btn('thin',icon('Trash2')+'焚符忘机 <em>删去一张凡品</em>')}
     </div>`}

@@ -29,13 +29,15 @@ export const badges:Badge[]=[
  badge('日晷','通关一次每日试炼',(_,r)=>r.stage==='victory'&&r.entry?.mode==='daily'),
  badge('百炼','营地锻造完成至少六项',s=>s.profile.upgrades.length>=6),
  badge('三生','三职业均通关三幕',s=>[16,17,18].every(id=>s.profile.badges?.includes(id))),
- badge('灯海','完成其余全部成就',s=>(s.profile.badges?.length??0)>=badges.length-1)
+ badge('灯海','完成其余二十七枚初篇成就',s=>(s.profile.badges??[]).filter(id=>id<27).length===27),
+ ...[1,4,7,10].map((n,i)=>badge(['闻霆','啸风','涅槃','十劫长明'][i],'携第 '+n+' 阶或更高劫数通关三幕',(_,r)=>
+    (r.entry?.tier??0)>=n&&(r.stats.bosses??0)>=3&&['victory','inn'].includes(r.stage)))
 ]
 export function forgeBadges(s:Save){
  if(s.profile.upgrades.length<6)return
  const a=s.profile.badges??=[]
  if(!a.includes(25))a.push(25)
- if(a.length===badges.length-1&&!a.includes(27))a.push(27)
+ if(a.filter(id=>id<27).length===27&&!a.includes(27))a.push(27)
 }
 export function collect(s:Save){
  const r=s.game

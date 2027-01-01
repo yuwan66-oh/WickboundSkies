@@ -1,4 +1,5 @@
 import {crossAct,redraw,skip,begin, newSave, bank, visit, openChest, take, act, rest, leave} from './run'
+import {chooseTale} from './tales'
 import {trade} from './market'
 import type {Command,Entry,Save} from './model'
 
@@ -7,6 +8,7 @@ export function perform(s:Save,[op,i=-1,p=-1,f=0]:Command):boolean{
   case 'cross':return (i===1||i===0)&&crossAct(s,!!i)
   case 'skip':return skip(s)
   case 'redraw':return redraw(s)
+  case 'tale':return chooseTale(s,i)
   case 'visit':return visit(s,i)
   case 'open':return openChest(s)
   case 'take':return take(s,i)

@@ -5,8 +5,12 @@ import './ui/menu.css'
 import './ui/expansion.css'
 import './ui/campaign.css'
 import './ui/access.css'
+import './ui/thunder.css'
+import {taleScreen} from './ui/thunder'
+import {chooseTale,setTier} from './sim'
 import {Navigation,bind, type Command} from './ui/navigation'
 import {classes,X,Y,xy,at,hostile} from './sim'
+import {studies} from './ui/gallery'
 import {innScreen,endScreen,modeNames,scenes} from './ui/chronicle'
 import {expedition,skip,redraw,crossAct} from './sim'
 import {eventScreen} from './ui/events'
@@ -50,7 +54,7 @@ const pref={pendingSeed:randomSeed(),mode:'story' as keyof typeof modeNames,reco
 const records:TurnRecord[]=[]
 const reelBar=document.createElement('div')
 reelBar.id='reel-bar';frame.appendChild(reelBar)
-let film:{original:Save;reel:Reel;timer:number;running:boolean;speed:number}|undefined
+let film:{original:Save;reel:Reel;timer:number;running:boolean;speed:number;study?:number}|undefined
 let arena:Save['game']|undefined,arenaKey=-1,veil=false,held=false
 function groundView(){
   const visible=!!combat()&&(held||veil)
@@ -74,7 +78,7 @@ function focusUI(restore=false){
  const scene=s.game?.stage||'hub'
  const first=({hub:'.brush-btn',map:'.current',battle:'.hand .card',chest:'.box',pick:'.choice .card',
   victory:'[data-do="bank"],[data-do="home"]',defeat:'[data-do="retry"]',inn:'.safe',rest:'.tea-list button,[data-do="leave"]',
-  stars:'[data-do="go"]',trader:'[data-do="offer"]'} as Record<string,string>)[scene]
+  tale:'[data-do="tale"]:not([disabled]),[data-do="go"]',stars:'[data-do="go"]',trader:'[data-do="offer"]'} as Record<string,string>)[scene]
  nav.setArea(ui,scene,first,restore)
 }
 let dragging:{i:number;x:number;y:number;pointer:number;drag:boolean}|undefined
@@ -146,7 +150,7 @@ function paint(refresh=false){
   const r=s.game
   const painting=r?r.stage==='victory'?'ending':r.act===3?'abyss':r.act===2?'rain':'cloudsea':['sword','lamp','scribe'][s.role]
   if(document.body.dataset.land!==painting)document.body.dataset.land=painting
-  useClassicRules(!!r?.classic)
+  useClassicRules(!!r?.classic,!!r&&r.entry?.tier===undefined)
   frame.classList.toggle('reduced',s.settings.reduced)
   const b=combat(),entered=!!b&&(arena!==r||arenaKey!==b.node)
   if(entered||!b){
@@ -177,6 +181,7 @@ function paint(refresh=false){
   else if(r.stage==='pick')ui.innerHTML=pickScreen(s)
   else if(r.stage==='rest')ui.innerHTML=teaScreen(s)
   else if(r.stage==='stars'||r.stage==='trader')ui.innerHTML=eventScreen(s,pref.offer,pref.interest)
+  else if(r.stage==='tale')ui.innerHTML=taleScreen(s)
   else if(r.stage==='inn')ui.innerHTML=innScreen(s)
   else if(r.stage==='victory'&&!r.classic)ui.innerHTML=endScreen(s)
   else ui.innerHTML=resultScreen(s)
@@ -305,6 +310,16 @@ function snapshot(filename:string,content:string){
  a.download=filename;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
+async function playStudy(id:number){
+ const name=studies[id],start=s
+ if(!name||s.game||film||queue.at(-1)!=='book'||pref.tab!==3)return
+ try{
+   const res=await fetch('./replays/thunder/'+name+'.json')
+   const rec=importReel(await res.text())
+   if(!rec)throw Error('study')
+   if(s===start&&!film&&queue.at(-1)==='book'&&pref.tab===3)openTape(rec,rec.actions.length-1,id)
+ }catch{toast('这段战录未能打开，请核对发行包')}
+}
 async function playDemo(i:number){
  const demo=scenes[i],initial=s
  if(!demo||film||s.game)return
@@ -316,16 +331,20 @@ async function playDemo(i:number){
  }catch{toast('名局战录未能打开，请核对发行包')}
 }
 let lastBlow=0
-function openTape(rec:Recording,from=0){
+function openTape(rec:Recording,from=0,study?:number){
  if(s.game||film||!rec.actions.length)return
  try{
   const reel=new Reel(rec,s.settings)
   reel.seek(from)
-  film={original:s,reel,timer:0,running:false,speed:1}
+  film={original:s,reel,timer:0,running:study!=null,speed:1,study}
   close()
   ui.inert=true
   frame.classList.add('playback')
   tape()
+  if(study!=null){
+    clearTimeout(film.timer)
+    film.timer=window.setTimeout(()=>tape('tick'),s.settings.fast?278:544)
+  }
  }catch{toast('战录与当前版本不符，或其中一步无效')}
 }
 function tape(key='',target?:number){
@@ -343,7 +362,13 @@ function tape(key='',target?:number){
    case 'stopTape':
      s=f.original;film=undefined;frame.classList.remove('playback')
      ui.inert=false;reelBar.replaceChildren();fx.replaceChildren()
-     arena=undefined;records.length=0;paint();show('journal');return
+     arena=undefined;records.length=0;paint()
+     if(f.study!=null){
+       pref.tab=3;show('book')
+       const last=modal.querySelector<HTMLButtonElement>('[data-do="study"][data-i="'+f.study+'"]')
+       last?.scrollIntoView({block:'nearest'});last?.focus({preventScroll:true})
+     }else show('journal')
+     return
    case 'prevBattle':f.running=false;reel.jump(-1);break
    case 'nextBattle':f.running=false;reel.jump(1);break
    case 'prevStep':f.running=false;reel.seek(position-1);break
@@ -351,6 +376,12 @@ function tape(key='',target?:number){
    case 'tick':reel.seek(position+1);break
    case 'seek':f.running=false;reel.seek(target!);break
    case 'runTape':
+     if(position===reel.length&&f.study!=null){
+       tape('seek',position-1);f.running=true
+       reelBar.querySelector('.tape-toggle')!.textContent='暂停'
+       f.timer=window.setTimeout(()=>tape('tick'),s.settings.fast?90:168)
+       return
+     }
      if(position===reel.length)reel.seek(0)
      f.running=!f.running;break
    case 'rate':f.speed=f.speed===4?.5:f.speed*2;break
@@ -369,7 +400,7 @@ function tape(key='',target?:number){
      readoutBounds.observe(ui.querySelector('.boss-info')!)
      beat=Math.max(s.settings.fast?550:1260,...step.effects.map(e=>(e.beats?.length||0)*beatTime(s.settings)+(s.settings.fast?300:790)))
      lastBlow=window.setTimeout(()=>{lastBlow=0;paint()},beat)
-   }else paint()
+   }else paint(!step)
    if(step)sceneFx(fx,step,sound,s.settings,(p,v)=>stage.pulse(p,v))
  }
  if(key==='seek'){
@@ -435,7 +466,10 @@ function go(action:string,el:HTMLElement){
       sound.play(action==='wager'?'gust':'toll',.4);node=-1;break
     case 'skip':skip(s);break
     case 'redraw':redraw(s);sound.deal();break
-    case 'modes':case 'rank':case 'journal':case 'badges':
+    case 'tier':if(setTier(s,i)){paint();save();show();sound.play('toll',.23,1+i*.035)}return
+    case 'tale':if(!chooseTale(s,i))return
+      sound.play('sigil',.65);break
+    case 'trials':case 'modes':case 'rank':case 'journal':case 'badges':
     case 'slots':case 'contracts':case 'share':show(action);return
     case 'pact':if(!togglePact(s,i)){toast('至多两份契约，请先解约');return}save();paint();show();return
     case 'slot':{
@@ -446,6 +480,7 @@ function go(action:string,el:HTMLElement){
       replaceSlot(m.s);return
     }
     case 'exportSave':snapshot('Wickbound-'+(s.slot!+1)+'-'+Date.now()+'.json',encode(s));return
+    case 'study':void playStudy(i);return
     case 'demo':void playDemo(i);return
     case 'watch':if(s.last)openTape(s.last);return
     case 'exportTape':if(s.last)snapshot('Wickbound-replay-'+s.last.entry.seed+'.json',exportReel(s.last));return
@@ -509,6 +544,7 @@ function go(action:string,el:HTMLElement){
       const key=el.dataset.key as 'mute'|'calm'|'reduced'|'fast'|'patterns'|'rumble'|'hideLesson'
       s.settings[key]=key==='rumble'?s.settings.rumble===false:!s.settings[key]
       if(key==='patterns'||key==='hideLesson')paint(true)
+      if(key==='reduced'&&s.settings.reduced){stage.calm();fx.querySelector('.surge-band')?.remove();world.classList.remove('shake')}
       sound.apply();save();show()
       frame.classList.toggle('reduced',s.settings.reduced);stage.reduced=s.settings.reduced
       return

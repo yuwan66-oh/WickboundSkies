@@ -12,12 +12,11 @@ import {extractFile} from '@electron/asar'
 import {createHash} from 'node:crypto'
 const hash=buf=>createHash('sha256').update(buf).digest('hex')
 const version=JSON.parse(readFileSync('package.json','utf8')).version
-check.equal(version,'1.0.0')
-const seal=process.argv.includes('--save')
-const report='reports/v1.0/rebuild.json'
-if(seal)check.ok(!existsSync(report),'Earlier rebuild evidence already exists')
-const asar='releases/v1.0/WickboundSkies-win32-x64/resources/app.asar'
-const front='releases/v1.0/WickboundSkies-Web/dist/'
+check.equal(version,'1.1.0')
+const report='reports/v1.1/rebuild.json'
+const seal=!existsSync(report)||process.argv.includes('--snapshot')
+const asar='releases/v1.1/WickboundSkies-win32-x64/resources/app.asar'
+const front='releases/v1.1/WickboundSkies-Web/dist/'
 const files=(dir)=>readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>relative(dir,resolve(f.parentPath,f.name)).replaceAll('\\','/')).sort()
 const inventory=files('dist')
 const master=files('assets')
@@ -53,7 +52,16 @@ const summary={version,vite:viteVersion,node:process.version,passed:true,lock:ha
  sources:files('src').length,assets:master.length,generated:generated.sort(),files:inventory.length,
  bytes:Object.values(bundle).reduce((n,k)=>n+k.bytes,0),
  bundle:Object.fromEntries(inventory.map(path=>[path,bundle[path]]))}
-if(seal)writeFileSync(report,JSON.stringify(summary,null,2))
+if(seal){
+ if(existsSync(report)){
+    const data=readFileSync(report),old=JSON.parse(data)
+    const prior='reports/v1.1/rebuild-'+old.asar+'.json'
+    check.match(old.asar,/^[a-f0-9]{64}$/)
+    if(!existsSync(prior))writeFileSync(prior,data,{flag:'wx'})
+    else check.equal(hash(data),hash(readFileSync(prior)))
+ }
+ writeFileSync(report,JSON.stringify(summary,null,2))
+}
 else if(existsSync(report)){
  const original=JSON.parse(readFileSync(report,'utf8'))
  check.deepEqual(summary.bundle,original.bundle)

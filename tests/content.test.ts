@@ -9,14 +9,15 @@ const impact=[
  'hit','draw','hit','draw','block','energy','block','heal','blast','hit','hit','spark',
  'blast','block','draw','wind','wind','hit','hit','move','buff','oil','buff','wind',
  'rune','move','rune','hit','block','trigger','hit','move','rune','oil','rune','trigger',
- 'hit','move','oil','blast','buff','blast','energy','hit','move','block','blast','blast'
+ 'hit','move','oil','blast','buff','blast','energy','hit','move','block','blast','blast',
+ 'device','hit','wind','device','blast','spark','rune','rune','trigger'
 ]
-describe('84 个独立卡面与行动',()=>{
+describe('93 个独立卡面与行动',()=>{
   it('名与素材唯一，九类标签均有跨类配合',()=>{
-    expect(new Set(cards.map(c=>c.name)).size).toBe(84)
+    expect(new Set(cards.map(c=>c.name)).size).toBe(93)
     expect(new Set(cards.flatMap(c=>c.tags)).size).toBe(9)
     const unique=new Set(cards.map((_,i)=>readFileSync('assets/card/'+i+'.webp').toString('base64')))
-    expect(unique.size).toBe(84)
+    expect(unique.size).toBe(93)
     expect(cards.filter(c=>c.rarity===2&&c.tags.length>1&&c.desc.includes('×')).length).toBeGreaterThanOrEqual(8)
   })
   for(const [id,c] of cards.entries())for(const upgrade of [false,true]){

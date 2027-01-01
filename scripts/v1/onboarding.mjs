@@ -4,26 +4,27 @@
 import {chromium,_electron} from 'playwright'
 import {preview} from 'vite'
 import {createHash} from 'node:crypto'
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {performance} from 'node:perf_hooks'
 import {strict as assert} from 'node:assert'
 import {observe,report,pathExe,click,info,shots,state} from '../lab.ts'
+import {tmp,discard} from '../v11/session.ts'
 import {ready,sync,journey,resume} from './ui.ts'
 import {encode,classes,label,legal,hero} from '../../src/sim/index.ts'
 const native=process.argv.includes('--native'),side=native?'native':'web'
 const root=report+'/'+side+'-onboarding.json'
-const artifact=native?resolve(pathExe,'../resources/app.asar'):'releases/v1.0/WickboundSkies-Web/dist/index.html'
+const artifact=native?resolve(pathExe,'../resources/app.asar'):'releases/v1.1/WickboundSkies-Web/dist/index.html'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const result={passed:false,side,fingerprint:sha(readFileSync(artifact)),rows:[]}
 const folder=shots+'/first'
 mkdirSync(folder,{recursive:true})
 const slider={volume:72,music:31,sfx:65,ambience:17}
 const titles=['逐风斩','倾油','落篆']
-const server=native?undefined:await preview({build:{outDir:'releases/v1.0/WickboundSkies-Web/dist'},preview:{host:'127.0.0.1',port:4281}})
+const server=native?undefined:await preview({build:{outDir:'releases/v1.1/WickboundSkies-Web/dist'},preview:{host:'127.0.0.1',port:4281}})
 try{
  for(const role of [0,1,2]){
-   const path=mkdtempSync(resolve('.tmp/v1','onboarding-'))
+   const path=tmp('onboarding')
    const begin=performance.now()
    const app=native?await _electron.launch({executablePath:pathExe,args:['--user-data-dir='+path]}):await chromium.launch({channel:'msedge',headless:true})
    try{
@@ -94,7 +95,7 @@ try{
      row.checks.push('restore lesson')
      await page.mouse.move(1,1)
      await page.waitForTimeout(300)
-     row.picture=folder+'/lesson-'+role+'.jpg'
+     row.picture=folder+'/'+side+'-lesson-'+role+'.jpg'
      await page.screenshot({path:row.picture,type:'jpeg',quality:95})
      row.digest=sha(readFileSync(row.picture))
      const pos=role===1?legal(b,index).find(p=>b.tiles[p].oil)??legal(b,index)[0]:b.units.find(u=>u.kind==='fox').pos
@@ -105,7 +106,7 @@ try{
      assert.equal(encode(await state(page)),encode(final))
      assert.deepEqual(o.errors,[]);assert.deepEqual(o.outside,[])
      console.log(side,row.name,row.launchToHubMs,row.opened,row.checks.length)
-   }finally{await app.close()}
+   }finally{await app.close();discard(path)}
  }
  result.passed=true
 }finally{

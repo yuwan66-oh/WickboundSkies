@@ -6,7 +6,7 @@ import { hero, king, won, type Profile, type Entry, type Run, type Save } from '
 
 import {chronicle,collect,forgeBadges} from './ledger'
 import {carryGain,chapters,available, bankValue, goldOf, mapOf, multiplier, pickLayout, progressDepth, risk} from './atlas'
-import {dailyEntry,departure, hasPact, learned, log, validateEntry} from './charter'
+import {dailyEntry,departure, entryRelics, ownCard, hasPact, learned, log, validateEntry} from './charter'
 import {stall} from './market'
 import * as old from './legacy'
 
@@ -20,7 +20,7 @@ export function start(s:Save,role:number,seed:number){
 }
 export function begin(s:Save,e:Entry,practice=false){
   if(s.game||!validateEntry(e))return false
-  if(!practice&&e.mode!=='story'&&!s.profile.clears)return false
+  if(!practice&&(e.mode!=='story'||e.tier)&&!s.profile.clears)return false
   const {role,seed,contracts,upgrades:learn}=e
   if(!practice){s.profile.attempts++;s.role=role}
   const max=40+(learn.includes(0)?6:0)+(learn.includes(13)?4:0)-(hasPact(contracts,0)?8:0)
@@ -80,6 +80,8 @@ function cash(s:Save){
  return gold
 }
 export const SETTLE_MARKS=12
+export const teaHeal=(r:Run)=>20+(learned(r).includes(8)?6:0)-((r.entry?.tier??0)>=2?5:0)
+export const innHeal=(r:Run)=>20+(learned(r).includes(6)?6:0)-((r.entry?.tier??0)>=6?6:0)
 export function crossAct(s:Save,gamble:boolean){
  const r=s.game
  if(!r||r.stage!=='inn'||!r.act||r.classic||typeof gamble!=='boolean'||gamble&&!r.pot)return false
@@ -90,7 +92,7 @@ export function crossAct(s:Save,gamble:boolean){
  r.lands=(r.lands||0)+1
  r.act=r.act%3+1
  r.layout=pickLayout(r.seed,r.lands+1)
- r.hp=Math.min(r.max,r.hp+20+(learned(r).includes(6)?6:0))
+ r.hp=Math.min(r.max,r.hp+innHeal(r))
  r.stage='map';r.path=[];r.restAction='';r.prize=-1;r.options=[];r.lastReward=0;r.insight=0
  delete r.battle
  return true
@@ -112,6 +114,7 @@ export function visit(s:Save,id:number){
   const n=mapOf(r)[id]
   log(r,'visit',id)
   r.path.push(id);r.options=[];r.prize=-1;r.jackpot=false
+  if(n.room==='tale'){r.stage='tale';delete r.taleChoice;return true}
   if(n.room==='tea'){r.stage='rest';r.restAction='';record(s,4*12);return true}
   if(n.room==='trader'){r.stage='trader';r.shop=stall(r);return true}
   if(n.room==='stars'){r.stage='stars';r.stars=true;return true}
@@ -191,7 +194,7 @@ export function lucky(meta:Profile,roll:number){
 }
 export function offer(r:Run){
   const hard=risk(mapOf(r)[r.path.at(-1)!])
-  const list=shuffled(r,cards.map((_,i)=>i))
+  const list=shuffled(r,cards.flatMap((_,i)=>ownCard(r.entry,i)?[i]:[]))
   const wanted=classes[r.role].tags
   const opts:number[]=[]
   const add=(predicate:(i:number)=>boolean)=>{
@@ -212,7 +215,7 @@ export function openChest(s:Save){
   const meta=r.practice||r.entry?.mode==='daily'?{...s.profile,pity:r.drawPity!}:s.profile
   r.jackpot=lucky(meta,rand(r));r.drawPity=meta.pity
   const hard=risk(mapOf(r)[r.path.at(-1)!])
-  const pool=shuffled(r,relics.map((_,i)=>i).filter(i=>!r.relics.includes(i)))
+  const pool=shuffled(r,relics.slice(0,entryRelics(r.entry)).map((_,i)=>i).filter(i=>!r.relics.includes(i)))
   const elite=hard&&rand(r)<.25
   const id=pool.find(i=>r.jackpot?legendary(i):!legendary(i)&&(!elite||i>=16))
   r.prize=id??pool[0]??-1
@@ -253,7 +256,7 @@ export function rest(s:Save,which:'heal'|'upgrade'|'thin',index=-1){
   if(!['heal','thin','upgrade'].includes(which))return false
   if(which==='heal'){
     if(r.hp===r.max)return false
-    const n=Math.min(20+(learned(r).includes(8)?6:0),r.max-r.hp);r.hp+=n;r.restAction='温茶回春 · 体力 +'+n
+    const n=Math.min(teaHeal(r),r.max-r.hp);r.hp+=n;r.restAction='温茶回春 · 体力 +'+n
   }else{
     const code=r.deck[index]
     if(code==null)return false
@@ -270,10 +273,10 @@ export function rest(s:Save,which:'heal'|'upgrade'|'thin',index=-1){
 }
 export function leave(s:Save){
   const r=s.game
-  if(!r||!['rest','trader','stars'].includes(r.stage))return false
+  if(!r||!['rest','trader','stars','tale'].includes(r.stage))return false
   if(r.classic)return old.leave(legacy(s))
   log(r,'leave')
-  delete r.shop
+  delete r.shop;delete r.taleChoice;delete r.taleGift
   r.stage='map';return true
 }
 export function nearMiss(r:Run){

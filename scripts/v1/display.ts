@@ -2,7 +2,8 @@
  * checks are separate and never write to public storage from the driver. */
 import {chromium,_electron,type Page,type Browser,type ElectronApplication} from 'playwright'
 import {preview} from 'vite'
-import {mkdtempSync,writeFileSync,readFileSync,existsSync} from 'node:fs'
+import {tmp,discard} from '../v11/session'
+import {writeFileSync,readFileSync,existsSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
@@ -53,11 +54,11 @@ if((native||dev)&&!dpr){
  console.log('全部桌面',devices.length,samples.length,controls,cards)
  process.exit(0)
 }
-const cases=[...fixtureData()]
+const cases=[...fixtureData()],profile=native||dev?tmp('layout'):''
 const indices=candidate.filter(i=>!dpr||shapes[i][2]===dpr),base=indices[0]
 let page:Page,app:ElectronApplication|Browser,sv:Awaited<ReturnType<typeof preview>>|undefined
 if(native||dev){
- app=await _electron.launch({...(native?{executablePath:pathExe}:{}),args:['--force-device-scale-factor='+dpr,'--user-data-dir='+mkdtempSync(resolve('.tmp/v1','layout-')),...(dev?[resolve('.')]:[])]})
+ app=await _electron.launch({...(native?{executablePath:pathExe}:{}),args:['--force-device-scale-factor='+dpr,'--user-data-dir='+profile,...(dev?[resolve('.')]:[])]})
  page=await app.firstWindow()
 }else{
  sv=await preview({preview:{port:4236,host:'127.0.0.1'}})
@@ -83,7 +84,7 @@ const checkDOM=`(()=>{
  if(Math.abs(a.x-innerWidth/2+a.width/2)>2||Math.abs(a.y-innerHeight/2+a.height/2)>2)failures.push('center')
  if(a.left<-1||a.right>innerWidth+1||a.top<-1||a.bottom>innerHeight+1)failures.push('frame')
  if(!overlay){
-   for(const box of area.querySelectorAll('.boss-info,.roomname,.profile,.route-info,.combo,.lesson,.end-reward,.incoming,.stake,.character,.tagpicker,.predictions,.program,.lodge,.journey-type,.rite,.reward-relic,.atlas-label,.top .bar,.vault,.pass,.hand-pilot'))check(box,'scene')
+   for(const box of area.querySelectorAll('.boss-info,.roomname,.profile,.route-info,.combo,.lesson,.end-reward,.incoming,.stake,.character,.tagpicker,.predictions,.program,.lodge,.journey-type,.rite,.reward-relic,.atlas-label,.top .bar,.vault,.pass,.hand-pilot,.wonder-room article,.wonder-money,.wonder-earn,.compact-choice'))check(box,'scene')
    for(const box of document.querySelectorAll('.tip,.aim-keys,.calculation'))check(box,'preview')
  }else{
    check(overlay.firstElementChild.firstElementChild,'dialog')
@@ -134,6 +135,9 @@ const checkDOM=`(()=>{
    overlap('.aim-keys','.step')
    overlap('.stake','.end')
    overlap('.character','.brush-btn')
+   overlap('.wonder-money','.compact-choice')
+   overlap('.wonder-earn','.wonder-room .red-btn')
+   overlap('.wonder-money','.wonder-earn')
  }
  return {failures,viewport:[innerWidth,innerHeight,devicePixelRatio],frame:[a.left,a.top,a.width,a.height],hits:hits.length,cards:cards.length,min:Math.min(...hits,15)}
 })()`
@@ -177,7 +181,7 @@ try{
     await restore(s,font)
     for(const index of indices){
       if(index!==base)await resize(index)
-      const proof=(font===2&&index===0&&['nine','mirror','four','pick','market','victory'].includes(label))
+      const proof=(font===2&&index===0&&['nine','mirror','four','pick','market','victory','tale-0','tale-2','tale-done'].includes(label))
           ||(font===0&&index===2&&['hub','boss-2','boss-3'].includes(label))
           ||(font===1&&index===1&&['boss-1','map-3','inn-1'].includes(label))
           ||(font===2&&index===6&&['boss-2','sigil'].includes(label))
@@ -185,14 +189,25 @@ try{
       await inspect(label,font,index,proof)
     }
     await resize(base)
+    if(label==='tier10'){
+       await click(page,'trials')
+       await inspect('panel-tier10',font,base,font===2)
+       await click(page,'close')
+    }
     if(label==='hub'){
-      for(const action of ['settings','contracts','badges','book','journal','modes','forge','help','loadout','slots','share']){
+      for(const action of ['settings','trials','contracts','badges','book','journal','modes','forge','help','loadout','slots','share']){
         await click(page,action)
         await inspect('panel-'+action,font,base)
         if(action==='settings'){
            await click(page,'controls');await inspect('panel-controls',font,base,font===2)
         }
-        if(action==='book'){await click(page,'tab',1);await inspect('panel-relics',font,base)}
+        if(action==='book'){
+          for(const [id,name] of ['cards','relics','devices','theatre'].entries()){
+            if(!id)continue
+            await click(page,'tab',id)
+            await inspect('panel-'+name,font,base,font===2)
+          }
+        }
         await click(page,'close')
       }
     }
@@ -223,5 +238,5 @@ try{
 }finally{
  writeFileSync(report+'/'+name+'.json',JSON.stringify(rec,null,2))
  await app.close()
- await sv?.close()
+ await sv?.close();if(profile)discard(profile)
 }

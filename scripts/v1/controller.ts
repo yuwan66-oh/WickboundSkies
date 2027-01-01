@@ -3,16 +3,17 @@
  * The page driver never calls a game method or writes the save. */
 import {chromium,_electron,type Page,type Browser,type ElectronApplication} from 'playwright'
 import {preview} from 'vite'
-import {writeFileSync,mkdtempSync} from 'node:fs'
+import {writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {strict as assert} from 'node:assert'
 import {state,observe,info,report,snap,pathExe,scene} from '../lab'
 import {ready,sync} from './ui'
-import {simulate} from './policy'
+import {filmRoute} from '../v11/route'
+import {tmp,discard,buildID} from '../v11/session'
 import {STEP,legal,encode,type Save,type Command} from '../../src/sim'
 const arg=process.argv.slice(2),native=arg.includes('--native'),dev=arg.includes('--dev'),pad=arg.includes('--pad')
 const role=Number(arg.find(x=>x.startsWith('--role='))?.slice(7)??(pad?'2':'0'))
-const seed=[171,172,173][role]
+const route=filmRoute(role),seed=route.row.seed,profile=native||dev?tmp('controls'):''
 const prefix=(native?'native':dev?'dev':'web')+(pad?'-gamepad':'-keyboard')
 const hooks=`(()=>{
  const point=window.__virtual={rumbles:[],on:true,reads:0}
@@ -34,7 +35,7 @@ const hooks=`(()=>{
 })()`
 let page:Page,app:Browser|ElectronApplication,sv:Awaited<ReturnType<typeof preview>>|undefined
 if(native||dev){
- const a=app=await _electron.launch({...(native?{executablePath:pathExe}:{}),args:['--user-data-dir='+mkdtempSync(resolve('.tmp/v1',prefix+'-')),...(dev?[resolve('.')]:[])]})
+ const a=app=await _electron.launch({...(native?{executablePath:pathExe}:{}),args:['--user-data-dir='+profile,...(dev?[resolve('.')]:[])]})
  page=await a.firstWindow()
  await a.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];w.setContentSize(1280,720);w.focus()})
  if(pad){await page.addInitScript(hooks);await page.reload()}
@@ -44,7 +45,7 @@ if(native||dev){
  page=await app.newPage({viewport:{width:1280,height:720}})
  if(pad)await page.addInitScript(hooks)
 }
-const o=observe(page),result:any={prefix,virtual:pad,role,seed,o,keys:0,actions:[],stages:[],evidence:[],input:{}}
+const o=observe(page),result:any={build:dev?undefined:buildID(),prefix,virtual:pad,role,seed,o,keys:0,actions:[],stages:[],evidence:[],input:{}}
 async function press(key:string,id:number){
  result.keys++
  const value=pad?'pad '+id:key
@@ -96,6 +97,7 @@ async function steer(p:number,b:NonNullable<Save['game']>['battle'],i:number){
 async function input(_:Page,s:Save,cmd:Command){
  const [op,i=-1,p=-1]=cmd,r=s.game!
  if(op==='visit'){await tap('node',i);await tap('enter',i)}
+ else if(op==='tale')await tap('tale',i)
  else if(op==='open')await tap('chest')
  else if(op==='take')await tap('take',i)
  else if(op==='end')await press('e',7)
@@ -159,7 +161,7 @@ try{
  const s=await state(page)
  assert.equal(s.game?.seed,seed);assert.equal(s.game?.role,role)
  assert.ok(s.settings.patterns&&s.settings.fast&&s.settings.font===2&&s.settings.calm)
- const run=simulate(seed,role,'tactician',role!==0,true).s.game!
+ const run=route.s.game!
  assert.equal(run.stage,'victory')
  for(const cmd of run.actions!){
    const r=s.game!,name=r.act+'-'+r.stage
@@ -180,6 +182,13 @@ try{
  await evidence('ending')
  await sync(page,s,['bank'],input)
  await tap('home');await ready(page,'hub')
+ await tap('trials');await tap('tier',10);await evidence('trial10')
+ assert.equal((await state(page)).tier,10)
+ await tap('tier',0);await back()
+ await tap('book');await tap('tab',3);await tap('study',role)
+ await page.locator('#scrub').waitFor()
+ await page.waitForFunction(()=>{const e=document.querySelector<HTMLInputElement>('#scrub')!;return e.value===e.max})
+ await back();await back()
  const prior=encode(await state(page))
  await tap('journal');await tap('demo',3)
  await page.locator('#scrub').waitFor()
@@ -197,5 +206,5 @@ try{
     await snap(page,prefix+'-diagnostic',20).catch(()=>{})
     console.log('中断在',result.actions.length,result.actions.at(-1),await page.evaluate(()=>document.activeElement?.outerHTML.slice(0,170)),o)
  }
- writeFileSync(report+'/'+prefix+'.json',JSON.stringify(result,null,2));await app.close();await sv?.close()
+ writeFileSync(report+'/'+prefix+'.json',JSON.stringify(result,null,2));await app.close();await sv?.close();if(profile)discard(profile)
 }

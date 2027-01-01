@@ -1,5 +1,6 @@
 import {advancePolicy,simulate} from './policy'
-import {newSave,start,perform,decode,verifiedBackup,encode,type Command,type Save,type Settings,king,STEP,legal} from '../../src/sim'
+import {tour} from '../v11/route'
+import {newSave,start,taleId,closeRun,setTier,perform,decode,verifiedBackup,encode,type Command,type Save,type Settings,king,STEP,legal} from '../../src/sim'
 import {strict as check} from 'node:assert'
 export function fixtureData(){
  const stages=new Map<string,Save>()
@@ -58,6 +59,16 @@ export function fixtureData(){
    }
  }
  check.ok(stages.has('nine'))
+ for(const seed of [170,172]){
+   const {s}=tour({role:seed===170?0:1,seed,hard:seed===172,style:'tactician'},(z,c,when)=>{
+      if(z.game?.stage==='tale')add(z.game.taleChoice==null?'tale-'+taleId(z.game):'tale-done',z)
+   })
+   if(s.game?.stage==='victory'){
+     check.ok(closeRun(s));check.ok(setTier(s,10));add('tier10',s)
+   }
+ }
+ for(let i=0;i<8;i++)check.ok(stages.has('tale-'+i))
+ check.ok(stages.has('tier10'))
  return stages
 }
 export function withSettings(s:Save,settings:Partial<Settings>){

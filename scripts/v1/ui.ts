@@ -32,6 +32,7 @@ export async function journey(page:Page,role:number,seed:number,calendar=false){
 export async function send(page:Page,s:Save,cmd:Command){
  const [op,i=-1,p=-1]=cmd,r=s.game!
  switch(op){
+ case 'tale':await click(page,'tale',i);break
  case 'visit':await click(page,'node',i);await click(page,'enter',i);break
  case 'open':await click(page,'chest');break
  case 'take':await click(page,'take',i);break

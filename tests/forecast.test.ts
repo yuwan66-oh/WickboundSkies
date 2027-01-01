@@ -8,8 +8,9 @@ function throne(){
 }
 
 describe('分人预测与命中口径',()=>{
-  it('点燃八格，显示 26 伤害与实际扣除的 12 体力，计入剩余敌袭',()=>{
+  it.each([[100,10,30],[110,6,34]])('点燃八格，显示 26 伤害与实扣 12 体力，计入敌袭和葫芦护盾 · %i',(rules,take,hp)=>{
     const b=game(20261250,1).game!.battle!
+    if(rules===100)delete b.tier
     cast(b,0,32)
     const after=preview(b,0,32)!,data=forecast(b,after)
     expect(after.effects.filter(e=>e.msg==='爆燃')).toHaveLength(8)
@@ -17,8 +18,11 @@ describe('分人预测与命中口径',()=>{
     expect(data.removed).toBe(12)
     expect(data.hits).toHaveLength(1)
     expect(data.hits[0]).toMatchObject({uid:1,before:12,after:0,amount:26})
-    expect(data.take).toBe(10)
-    expect(data.endHP).toBe(30)
+    expect(hero(after).guard).toBe(rules===100?0:4)
+    expect(data.take).toBe(take)
+    expect(data.endHP).toBe(hp)
+    endTurn(after)
+    expect(hero(after).hp).toBe(hp)
     expect(data.self).toBe(0)
   })
   it('区分立即伤害和结束回合的盾扫借刀，随后可踏步完全规避',()=>{

@@ -2,6 +2,13 @@ in vec2 uv;
 in vec2 screen;
 out vec4 finalColor;
 uniform sampler2D uTexture;
+uniform sampler2D uCutA;
+uniform sampler2D uCutB;
+uniform sampler2D uCutC;
+uniform vec4 shock;
+uniform vec4 band;
+uniform highp vec4 uInputSize;
+uniform vec4 uInputClamp;
 uniform float seconds;
 uniform float frenzy;
 uniform float region;
@@ -14,7 +21,7 @@ float spot(vec2 p, vec2 lamp, float falloff){
   return 1.0/(1.0+falloff*dot(d,d));
 }
 void main(){
-  vec4 c=texture(uTexture,uv);
+  vec4 c=texture(uTexture,clamp(uv+shock.xy*vec2(1600.,900.)*uInputSize.zw,uInputClamp.xy,uInputClamp.zw));
   vec2 p=screen;
   float t=seconds;
   float w=.66+.17*sin(t*5.1)+.11*sin(8.0*t);
@@ -45,6 +52,42 @@ void main(){
   }else if(region>2.5){
     float lava=.56+.19*sin(p.x*81.+p.y*52.+t*1.8)+.16*sin(p.x*27.-t*3.4);
     rgb+=vec3(.38,.058,.004)*lava*(edge*.48+smoothstep(.62,1.,p.y));
+  }
+  if(shock.z>0.){
+    rgb+=accent*.16*shock.z*(1.-vignette);
+    rgb*=1.-.81*shock.w*vignette*shock.z;
+  }
+  // One resident program for battle and cut-in, with the hero portraits
+  // uploaded and exercised by the normal startup filter pass.
+  if(band.x>0.){
+    float k=band.z;
+    float lane=p.y-.441+.157*(p.x-.5);
+    float split=sin(40.*p.x+33.*p.y+6.*k);
+    float hem=abs(lane)-(.018+.193*band.x+.003*split);
+    float lead=smoothstep(-.04,.08,k*7.8-p.x+.017*split);
+    float tail=smoothstep(-.04,.06,(1.-k)*6.6+p.x-1.);
+    float sweep=lead*tail;
+    float ink=(1.-smoothstep(-.008,.003,hem))*sweep;
+    vec2 face=vec2(.5+(p.x-.5)*.94-.042*(k-.5),.43+(p.y-.418)*1.12+.012*(k-.5));
+    vec3 art;
+    if(band.y<.5)art=texture(uCutA,face).rgb;
+    else if(band.y<1.5)art=texture(uCutB,face).rgb;
+    else art=texture(uCutC,face).rgb;
+    float shade=.18+.89*smoothstep(.17,.49,p.x);
+    vec3 foil=vec3(1.,.726,.276);
+    float dust=fract(sin(floor(lane*1070.)*35.34)*282.5);
+    float wind=fract(p.x*(.9+4.*dust)-k*(1.3+2.9*dust)+dust*32.);
+    float margin=smoothstep(.11,.21,abs(lane));
+    float mask=1.-smoothstep(.12,.35,abs(p.x-.55));
+    float silk=smoothstep(.66,1.,wind)*step(.85,dust)*mix(.81,margin,mask);
+    art*=shade;
+    art+=foil*silk*(.027+margin*.76);
+    rgb=mix(rgb,art,ink);
+    float rim=1.-smoothstep(.0001,.0037,abs(hem));
+    float rake=1.-smoothstep(.0,.0016,abs(abs(lane)-.236*band.x));
+    float trail=1.-smoothstep(.0,.061,abs(hem));
+    float windward=1.-smoothstep(.0,.13,abs(lane)-.214*band.x);
+    rgb+=(foil*(1.24*rim+.7*rake+trail*(.31+silk)+.41*windward*silk)+vec3(.38)*rim)*sweep*band.x;
   }
   finalColor=vec4(rgb,c.a);
 }

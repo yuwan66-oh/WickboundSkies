@@ -1,6 +1,7 @@
 # Stable byte sequences for checked-in resources and simulation fixtures.
 * text=auto eol=lf
-docs/先读我-游玩说明.txt -text
+docs/先读我-游玩说明.txt -text whitespace=cr-at-eol,trailing-space
+docs/QUICKSTART.txt -text whitespace=cr-at-eol,trailing-space
 *.png binary
 *.ico binary
 *.webp binary

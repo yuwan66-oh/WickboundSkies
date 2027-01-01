@@ -24,7 +24,7 @@ describe('三条路径和支线',()=>{
       if(!more.length){expect(last).toBe(10);expect(path).toContain(5);return}
       for(const n of more){expect(path).not.toContain(n);next([...path,n])}
     }
-    next([0]);expect(seen.size).toBe(13)
+    next([0]);expect(seen.size).toBe(15)
     types.add(JSON.stringify(roads(r)));pos.add(JSON.stringify(mapOf(r).map(n=>[n.x,n.y])))
   }
   expect([types.size,pos.size]).toEqual([3,3])

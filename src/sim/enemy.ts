@@ -1,5 +1,6 @@
 import {hasPact} from './charter'
 import { cells, cross, dir, dist, inside, line, near, ring, shuffled, step, X, Y, xy } from './grid'
+import {furnish} from './mechanisms'
 import { Rules } from './effects'
 import {cracks,dragonMirror,rainStreet,ravine,clearResolvedWarnings} from './weather'
 import { intact,isBoss,at, burnedRings, fatigue, hero, hostile, king, spawn, tile, warded, won, type Battle, type Intent, type Kind, type Room, type Run, type Unit } from './model'
@@ -45,6 +46,9 @@ export function plan(b:Battle,u:Unit):Intent{
       if(b.phase2)dmg+=4
       break
   }
+  const tier=b.tier??0
+  if(tier>=4&&isBoss(u)&&b.phase2)dmg+=3
+  if(tier>=7&&(b.room==='elite'||b.room==='trial'))dmg+=3
   return {source:u.id,from,...(u.kind==='hook'?{hook:true}:{}),...(['eel','wyrm'].includes(u.kind)?{charge:true}:{}),cells:targets.filter(c=>intact(b,c)&&c!==from),name,dmg:dmg+depth,summon}
 }
 export const predict=(b:Battle)=>{
@@ -61,6 +65,7 @@ export const predict=(b:Battle)=>{
 }
 function refresh(b:Battle,opening=false,bonus=0){
   const r=new Rules(b),h=hero(b)
+  if(b.tier!==undefined)b.awakened=false
   b.stepped=false;b.runeGuard=false;b.exchanged=false
   b.history=[];b.reactions=[];b.used=[];b.chain=0;b.tossed=0;b.refund=false
   for(const a of b.units)if(a.kind==='umbrella')a.canopy=true
@@ -131,6 +136,13 @@ export function encounter(run:Run,room:Room,node:number,upgrades:number[],stake:
     for(const q of [xy(0,0),xy(6,6)])if(!at(b,q))b.tiles[q].gone=true
     for(const p of [8,20,43])if(!at(b,p))b.tiles[p].fire=2
   }
+  furnish(run,b)
+  const tier=b.tier??0
+  if(tier)for(const u of b.units.filter(hostile)){
+    if(elite||trial)u.hp=u.max+=6
+    if(tier>=3)u.guard+=2
+    if(tier>=9&&isBoss(u))u.hp=u.max=Math.ceil(u.max*1.15)
+  }
   if(node===0&&act===1){b.hand=run.deck.slice(0,3);b.draw=shuffled(b,run.deck.slice(3))}
   else b.draw=shuffled(b,run.deck)
   // Past the tea house the evening bell also targets the entry square.
@@ -146,7 +158,7 @@ export function encounter(run:Run,room:Room,node:number,upgrades:number[],stake:
 export function resolveIntent(b:Battle,w:Intent){
   if(w.source===-1){
     const r=new Rules(b)
-    r.hit(at(b,w.from),w.dmg,'敌袭',{by:-1,cause:w.name})
+    r.strike(w.from,w.dmg,'敌袭',{by:-1,cause:w.name})
     return
   }
   const owner=b.units.find(u=>u.id===w.source)
@@ -159,12 +171,19 @@ export function resolveIntent(b:Battle,w:Intent){
   b.effects.push({kind:'attack',p:owner.pos,uid:owner.id,msg:w.name})
   if(w.hook){
     const victim=w.cells.map(p=>at(b,p)).find(a=>a&&a!==owner)
-    if(!victim)return
+    if(!victim){
+      const p=w.cells.find(q=>b.tiles[q].device==='lantern')
+      if(p!==undefined)r.devices.strike(p)
+      return
+    }
     // Follow the telegraphed squares back, even when the thrower was displaced.
     const index=w.cells.indexOf(victim.pos)
     b.drags=(b.drags||0)+1
     for(let i=1;i<=Math.min(index,3)&&victim.hp;i++){
-      if(!r.move(victim,w.cells[index-i]))break
+      const p=w.cells[index-i]
+      if(!r.forced(victim,p))break
+      r.flush()
+      if(victim.pos!==p)break
     }
     if(victim.hp){
       r.hit(victim,w.dmg,'敌袭',{by:owner.id,cause:w.name})
@@ -178,7 +197,10 @@ export function resolveIntent(b:Battle,w:Intent){
   for(const q of w.cells){
     if(!owner.hp)break
     const u=at(b,q)
-    if(!u||u===owner)continue
+    if(!u||u===owner){
+      if(!u&&b.tiles[q].device==='lantern')r.devices.strike(q)
+      continue
+    }
     r.hit(u,w.dmg,w.mirror!==undefined?'镜影':'敌袭',{by:w.source,cause:w.name})
     if(u===hero(b)&&b.parry&&u.hp){
       r.hit(owner,b.parry,'反击');if(b.parry>=18)r.stun(owner)
@@ -186,7 +208,9 @@ export function resolveIntent(b:Battle,w:Intent){
   }
   if(w.charge&&owner.hp&&!owner.stun){
     for(const p of w.cells){
-      if(dist(owner.pos,p)>1||!r.move(owner,p)||!owner.hp||owner.stun)break
+      if(dist(owner.pos,p)>1||!r.forced(owner,p))break
+      r.flush()
+      if(owner.pos!==p||!owner.hp||owner.stun)break
     }
   }
   if(w.summon&&owner.hp)r.summon()
@@ -238,6 +262,8 @@ function resolveRound(b:Battle){
     resolveIntent(b,w)
     if(!h.hp||won(b))return true
   }
+  if(b.tiles.some(t=>t.heat))new Rules(b).devices.scatter()
+  if(!h.hp||won(b))return true
   if(b.act===2)rainStreet(new Rules(b))
   const rings=burnedRings(b),tax=fatigue(b)
   for(const u of b.units.slice()){

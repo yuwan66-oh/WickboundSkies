@@ -57,7 +57,7 @@ export function advancePolicy(r:Run,style:Tactic,hard:boolean,bot:{rng:number},t
   if(tour&&a.some(n=>n>=11))return ['visit',a.find(n=>n>=11)!]
   return ['visit',a.find(n=>n<11&&risk(mapOf(r)[n])===hard)??a[0]]
  }
- if(r.stage==='stars')return ['leave']
+ if(r.stage==='stars'||r.stage==='tale')return ['leave']
  if(r.stage==='trader'){
   if(!r.shop!.done&&spendable(r)>=12)return ['buy',0,0]
   return ['leave']

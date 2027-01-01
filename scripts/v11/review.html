@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>烬海悬灯 · 同卷对照</title>
+<link rel="icon" href="../../assets/icon.png">
+<style>
+__BASE__
+header a,.toggle button,.jump{font:18px/1.45 Title,Song,serif;color:var(--gold);border:1px solid var(--line);padding:.33em .87em;background:#081618bf}
+header a{margin-left:auto}
+header a:hover,.toggle button:hover,.jump:hover{background:#c9ad7126}
+nav button[aria-pressed=true]{color:var(--gold);border-color:#eeb651}
+[hidden]{display:none!important}
+.intro{color:var(--mist);font-size:clamp(15px,1.05vw,20px);max-width:68em}
+h2{font:clamp(25px,2.15vw,42px)/1.3 var(--script);color:var(--gold)}
+h3{font:clamp(21px,1.6vw,31px)/1.3 Title,Song;color:var(--gold)}
+.flex{display:flex;align-items:center;gap:1.2em;flex-wrap:wrap}
+.toggle{display:flex;gap:.45em;flex-wrap:wrap}
+.toggle button[aria-pressed=true]{background:linear-gradient(#a63c25,#7a241b);border-color:#c28e5e;color:#fff2d9}
+.dual{display:grid;grid-template-columns:1fr clamp(18em,23vw,26em);gap:1.5em;align-items:start}
+.viewer{border:1px solid var(--line);width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;--split:50%;background:#050f0f}
+.viewer img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain;user-select:none}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;inset:0 auto 0 var(--split);background:#fbe7aa;box-shadow:0 0 9px #160b04;width:2px;pointer-events:none}
+#divider::before{content:"‹ ›";font:26px/1 Title,Song;letter-spacing:.06em;position:absolute;top:50%;left:0;transform:translate(-50%,-50%);background:#121c1c;color:var(--gold);width:1.6em;height:1.6em;display:grid;place-items:center;border:1px solid #fbe7aa;border-radius:50%}
+input{width:100%;height:100%;position:absolute;inset:0;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.viewer:focus-within{outline:2px solid var(--jade);outline-offset:3px}
+.under{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:.6em;flex-wrap:wrap}
+.under a{color:var(--gold);text-decoration:underline;text-underline-offset:.28em}
+#examples{display:grid;grid-template-columns:1fr 1fr;gap:.58em;margin:1.08em 0}
+#examples button{text-align:center;padding:.6em .25em}
+#examples button:first-child{grid-column:1/-1}
+#exhibit{padding:1.25em 1.2em 1.4em;border-top:2px solid var(--gold);background:linear-gradient(#081719ed,#0b2224a8)}
+#caption{margin:.5em 0}
+.proof{font-size:14px;color:var(--jade);border-top:1px solid var(--line);padding-top:1em;margin-top:1.35em;word-break:break-word}
+#facts{margin-top:.75em;font-size:15px;color:var(--mist)}
+#statsTitle{margin-bottom:.35em}
+.mode{display:flex;gap:1.7em;flex-wrap:wrap;border-block:1px solid var(--line);padding:1.2em 0;margin:1.4em 0}
+.mode label{display:block;color:var(--mist);font-size:14px;margin-bottom:.5em}
+table{border-collapse:collapse;width:100%;margin-top:1.1em;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.15vw,21px);text-align:left}
+th,td{padding:.76em .54em;border-bottom:1px solid var(--line)}
+th{font:1.1em/1.4 Title,Song,serif;color:var(--gold);white-space:nowrap}
+td{font-family:'Segoe UI',Song,serif}
+td small{display:block;color:var(--mist);font-size:.81em;white-space:nowrap}
+td strong{font:1.4em/1.1 Georgia,'Segoe UI',serif;font-variant-numeric:tabular-nums}
+.table{overflow-x:auto}
+.who{display:flex;align-items:center;gap:1em;white-space:nowrap;font:1.1em Title,Song}
+.who img{width:clamp(44px,4vw,86px);aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:50%}
+.val{min-width:10em;width:28%}
+.bar{display:block;height:9px;background:#788e8926;overflow:hidden;margin-top:.6em}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,#827245,var(--gold))}
+.bar b.r1{background:linear-gradient(90deg,#853e2d,#ffa975)}
+.bar b.r2{background:linear-gradient(90deg,#276c65,var(--jade))}
+#difference{padding:.9em 0;color:var(--jade)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin:1.8em 0;gap:.9em}
+.kpi{background:#05181bc9;border-top:1px solid var(--line);padding:.85em 1em}
+.kpi small{color:var(--mist);display:block;font-size:15px}
+.kpi b{font:clamp(26px,2.5vw,46px) Georgia,serif;display:block;color:var(--gold);margin:.25em 0}
+#graph{margin-top:1.3em;width:100%;height:auto;max-height:30em;background:#061518b8}
+#point{font:18px/1.8 Song,serif;color:var(--jade)}
+.frameTabs{margin-top:1.4em}
+#series{cursor:pointer;appearance:auto;background:#081b1e;font:17px/1.4 Song,serif;border:1px solid var(--line);color:var(--gold);padding:.4em .6em;max-width:22em}
+#stars{margin:1em 0;display:grid;grid-template-columns:repeat(11,minmax(3em,1fr));gap:8px}
+#stars button{color:var(--gold);background:#071818a6;border:1px solid var(--line);padding:.6em 0}
+#stars button[aria-pressed=true]{background:#85291d;border-color:#d6af70}
+#stars button small{display:block;color:#d0ded7}
+strong{font-weight:600}
+footer{color:var(--mist);font-size:14px;margin-top:1.2em;padding-top:1.1em;border-top:1px solid var(--line)}
+@media(max-width:1020px){
+ .dual{grid-template-columns:1fr;gap:0}
+ #examples{grid-template-columns:repeat(4,1fr)}
+ .kpis{grid-template-columns:1fr 1fr}
+ .mode{gap:.8em}
+ #stars{grid-template-columns:repeat(6,1fr)}
+}
+@media(max-width:660px){
+ header img,header .stamp{display:none}header a{font-size:15px}header{gap:.3em}.eyebrow{font-size:9px}
+ h1{font-size:32px}nav{gap:8px;margin:.9em 0}nav button{font-size:16px;padding:.4em .18em}
+ .toggle button,.under{font-size:15px}#examples{grid-template-columns:repeat(2,1fr)}
+ .kpi{padding:.58em}.kpi small{font-size:13px}.kpis{gap:.4em}.kpi b{font-size:24px}
+ .who{gap:.3em}.who img{width:35px}td,th{padding:.6em .4em}#series{width:100%}
+ #stars{gap:5px}.under{justify-content:center}.under .toggle{order:-1;width:100%;justify-content:center}
+}
+</style></head>
+<body><main>
+<header><img src="../../assets/icon.png" alt=""><div><h1>烬海悬灯</h1><div class="eyebrow">WICKBOUND SKIES　·　v1.1.0</div></div>
+<div class="stamp"><span>同</span><span>卷</span><span>对</span><span>照</span></div>
+<a href="index.html">实机影录　→</a></header>
+<nav class="tabs" aria-label="验收分类"></nav>
+<section id="look">
+ <div class="dual">
+  <div>
+    <div class="viewer">
+     <img id="now" alt="惊雷奇遇版实机图"><img id="old" alt="原版实机图">
+     <div id="divider"></div>
+     <input id="split" type="range" min="0" max="100" value="50" aria-label="拖动分隔线显示左侧原版和右侧新版">
+    </div>
+    <div class="under"><a id="openOld" target="_blank">左　v1.0.0 原图</a>
+     <div class="toggle" id="presets"><button>只看原版</button><button>对半</button><button>只看新版</button></div>
+     <a id="openNew" target="_blank">右　v1.1.0 原图</a>
+    </div>
+  </div>
+  <aside id="exhibit"><h2 id="title"></h2><p class="intro" id="caption"></p>
+    <div class="toggle" id="examples"></div>
+    <p class="intro">拖动画面中的分隔线，或聚焦后用左右键微调。点下方的原图可以放大查看。</p>
+    <p class="proof">两版读取同一份 v1.0 灯卷，使用相同种子与指令。取景时暂停演出时钟，操作后的灯卷逐字节一致。</p>
+    <p id="facts"></p>
+  </aside>
+ </div>
+</section>
+<section id="routes" hidden>
+ <h2 id="statsTitle">三幕通关率</h2>
+ <p class="intro">三职业使用相同种子。稳妥走常路，在两座驿站落袋。险境走险路并连续携金。关闭锻造、契约与完美读条。表中列出每幕过关数和进入人数，通关率按出发总数计算。</p>
+ <div class="mode">
+   <div><label>路上停留</label><div class="toggle" id="stops"></div></div>
+   <div><label>登阶路线</label><div class="toggle" id="risk"></div></div>
+   <div><label>出牌策略</label><div class="toggle" id="strategy"></div></div>
+ </div>
+ <h3 id="modeName"></h3><div class="table"><table><thead><tr><th>执灯人</th><th>逆流天阶</th><th>倒悬雨市</th><th>烛龙归墟</th><th>三幕通关</th></tr></thead><tbody id="wins"></tbody></table></div>
+ <p id="difference"></p><p id="detail" class="intro"></p>
+</section>
+<section id="tier" hidden>
+ <h2>一盏灯，十重劫</h2>
+ <p class="intro">按劫数查看该阶新增的词条。每升一阶保留此前所有挑战。每个职业各取相同的 256 组种子，走可达的奇遇支路，使用同一战术策略，全程未锻造。</p>
+ <div id="stars"></div><h3 id="level" aria-live="polite"></h3>
+ <div class="table"><table><thead><tr><th>执灯人</th><th>稳妥通关</th><th>险境通关</th></tr></thead><tbody id="tierRows"></tbody></table></div>
+ <p class="proof" id="costs"></p>
+</section>
+<section id="performance" hidden>
+ <h2>从出牌到收势</h2>
+ <p class="intro">实测时使用正常时钟，不录屏、不定格。每个点是两次实际 WebGL 绘制之间的帧间隔，含出牌及收势后的首帧。直线标出 120 和 60 FPS 的帧间隔，越低越流畅。</p>
+ <div class="flex frameTabs"><div class="toggle" id="side"></div><select id="series" aria-label="选择实测招式"></select></div>
+ <div class="kpis" id="summary"></div>
+ <h3 id="measure"></h3><svg id="graph" viewBox="0 0 1180 270" role="img" aria-label="技能释放期间的逐帧耗时"></svg>
+ <div id="point"></div><p class="proof" id="renderer"></p>
+</section>
+<footer>本页使用本地发行包与实测数据。战术机器人用于比较规则与路线，胜率无法代表真人玩家。录制帧率与游戏实际绘制帧率分开统计。</footer>
+</main><script>
+const d=__REVIEW__
+const el=id=>document.getElementById(id)
+const write=(id,s)=>el(id).textContent=s
+const label=(n,a)=>a[n]
+const fmt=n=>n.toLocaleString('en-US')
+const press=(node,v)=>[...node.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(v===j)))
+function build(node,names,choose,start=0){
+ node.replaceChildren()
+ names.forEach((t,i)=>{
+  const b=document.createElement('button')
+  b.textContent=t
+  b.onclick=()=>{press(node,i);choose(i)}
+  node.append(b)
+ })
+ press(node,start)
+}
+build(document.querySelector('nav'),['同卷对照','通关矩阵','劫数曲线','逐帧耗时'],i=>document.querySelectorAll('main>section').forEach((s,n)=>s.hidden=i!==n))
+function setRatio(r){
+ el('split').value=r
+ document.querySelector('.viewer').style.setProperty('--split',r+'%')
+ el('divider').hidden=r===0||r===100
+ press(el('presets'),[100,50,0].indexOf(r))
+}
+el('split').oninput=e=>setRatio(+e.target.value)
+;[...el('presets').children].forEach((b,i)=>b.onclick=()=>setRatio([100,50,0][i]))
+const selectShot=i=>{
+ const shot=d.shots[i]
+ el('now').src=el('openNew').href='contrast/after-'+shot.key+'.jpg'
+ el('old').src=el('openOld').href='contrast/before-'+shot.key+'.jpg'
+ write('title',shot.name)
+ write('caption',shot.desc)
+ write('facts',shot.act+'　·　种子 '+shot.seed+'　·　'+(shot.time?shot.time+' 毫秒':'地图择路'))
+ setRatio(50)
+}
+build(el('examples'),d.shots.map(v=>v.label),selectShot,1)
+selectShot(1)
+const pct=(a,b)=>b?(100*a/b).toFixed(2)+'%':'—'
+const stamp=(i)=>'<td><div class="who"><img alt="" src="../../assets/props/face'+i+'.webp">'+d.roles[i]+'</div></td>'
+const bar=(i,w,n)=>'<td class="val"><strong>'+pct(w,n)+'</strong><small>'+fmt(w)+' / '+fmt(n)+'</small><span class="bar"><b class="r'+i+'" style="width:'+pct(w,n)+'"></b></span></td>'
+let risk=0,style=0,side=0
+const strategies=['两战术等权','战术','预演','随机','叠甲']
+function rows(){
+ const stats=d.matrix.filter(v=>v.side===side&&v.risk===risk&&style===v.style)
+ const n=d.counts[side]
+ write('modeName',(side?'行经支路':'常规路线')+'　·　'+(risk?'险境':'稳妥')+'　·　'+strategies[style]+'　·　'+fmt(n)+' 组种子')
+ el('wins').innerHTML=stats.map((v,i)=>'<tr>'+stamp(i)+v.acts.map((a,j)=>{
+   const total=j?v.acts[j-1]:v.n
+   return '<td>'+pct(a,total)+'<small>'+fmt(a)+' / '+fmt(total)+'</small></td>'
+ }).join('')+bar(i,v.acts[2],v.n)+'</tr>').join('')
+ const w=stats.map(v=>v.acts[2]*100/v.n)
+ write('difference','三职业通关率相差 '+(Math.max(...w)-Math.min(...w)).toFixed(2)+' 个百分点。')
+ write('detail',(side?'本组尽量走完观星台、商贩及奇遇，最远可遇六段不同的故事。':'本组跳过观星台、商贩和奇遇。棋盘机关和新增职业牌照常出现。')+
+  ['等权汇总同一批种子上的两套战术，每种子两次。','按当前场面选牌。','把出牌后的敌方行动和预计承伤也纳入选牌。','从合法出牌中随机选取。','优先防守，忽视元素反应和位置收益。'][style]+
+  '两组使用不同的独立种子。数据适合比较同组内的职业，不能单凭组间差距推断绕路的收益。')
+}
+build(el('stops'),['常规路线','行经支路'],i=>{side=i;rows()})
+build(el('risk'),['稳妥','险境'],i=>{risk=i;rows()})
+build(el('strategy'),strategies,i=>{style=i;rows()})
+rows()
+function tier(i){
+ const v=d.tiers[i]
+ write('level',(i?'第 '+i+' 阶　·　'+d.rules[i-1][0]+'　·　'+d.rules[i-1][1]:'常途　·　无劫数词条')+'　　×'+v.multiplier.toFixed(1))
+ el('tierRows').innerHTML=d.roles.map((_,k)=>'<tr>'+stamp(k)+v.routes.map(x=>bar(k,x.groups[k].w,x.groups[k].n)).join('')+'</tr>').join('')
+ write('costs','三职业合计　稳妥 '+v.routes[0].pct+'%　·　险境 '+v.routes[1].pct+'%'+(i?'　　已生效　'+d.rules.slice(0,i).map(r=>r[0]).join('、'):''))
+}
+build(el('stars'),d.tiers.map((v,i)=>i?i+' 阶':'常途'),tier,10)
+;[...el('stars').children].forEach((b,i)=>b.insertAdjacentHTML('beforeend','<small>×'+d.tiers[i].multiplier.toFixed(1)+'</small>'))
+tier(10)
+let host=0
+const kpi=(label,n)=>'<div class="kpi"><small>'+label+'</small><b>'+n+'</b></div>'
+function graph(){
+ const sample=d.measure[host],m=sample.all
+ const row=sample.shots[+el('series').value],v=row.times
+ el('summary').innerHTML=kpi('40 段合计 · FPS',m.fps.toFixed(2))+kpi('P95 · 毫秒',m.p95.toFixed(1))+kpi('最长 · 毫秒',m.max.toFixed(1))+kpi('演出中新编译 / 链接',sample.shaders)
+ write('measure',row.name+'　·　'+row.frames.fps.toFixed(2)+' FPS　·　'+v.length+' 帧间隔')
+ const xmax=v.length,x=i=>69+1080*i/Math.max(1,xmax-1),cap=Math.ceil(Math.max(25,...v)/5)*5
+ const y=t=>222-199*t/cap
+ const ink=['#e8d1a2','#89d9c4','#e58e5d']
+ const txt=(a,b,s,c=ink[0])=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" font-size="15.5" font-family="Song,serif">'+s+'</text>'
+ el('graph').innerHTML=[0,1000/120,1000/60].map((t,k)=>'<path d="M 69 '+y(t)+' H 1149" stroke="'+ink[k]+'" stroke-opacity=".5" stroke-dasharray="6 5"/>'+txt(8,y(t)+6,t.toFixed(1),ink[k])).join('')+
+  txt(8,21,'毫秒')+txt(68,257,'输入')+txt(981,257,'收势后的第一帧')+txt(766,23,'120 FPS　8.3 ms',ink[1])+txt(970,23,'60 FPS　16.7 ms',ink[2])+
+  '<path fill="none" stroke="#efcea2" stroke-width="2.3" d="'+v.map((t,i)=>(i?'L ':'M ')+x(i)+' '+y(t)).join(' ')+'"/>'+
+  v.map((t,i)=>'<circle cx="'+x(i)+'" cy="'+y(t)+'" r="4.3" fill="'+(t>16.8?ink[2]:ink[1])+'"><title>第 '+(i+1)+' 帧间隔 '+t.toFixed(2)+' ms</title></circle>').join('')
+ write('point','本段最长 '+row.frames.max.toFixed(1)+' 毫秒　·　输入至首次绘制 '+row.input.toFixed(1)+' 毫秒　·　超过 33 毫秒 '+row.frames.over33+' 次')
+ write('renderer',sample.label+'　·　'+sample.gpu+'　·　'+fmt(m.n)+' 帧间隔，实测 '+m.seconds+' 秒。P95 表示 95% 的帧间隔不超过该数值。')
+}
+el('series').innerHTML=d.measure[0].shots.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')
+el('series').value=String(d.measure[0].shots.findIndex(v=>v.key==='cast-35'))
+el('series').onchange=graph
+build(el('side'),d.measure.map(s=>s.label),i=>{host=i;graph()})
+graph()
+</script></body></html>

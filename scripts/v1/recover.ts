@@ -1,7 +1,7 @@
 import {chromium,_electron,type Page,type Browser,type ElectronApplication} from 'playwright'
 import {preview} from 'vite'
-import {writeFileSync,mkdtempSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {writeFileSync} from 'node:fs'
+import {tmp,discard,buildID} from '../v11/session'
 import {strict as assert} from 'node:assert'
 import {click,state,observe,info,report,scene,snap,pathExe} from '../lab'
 import {ready,journey,sync,resume} from './ui'
@@ -9,10 +9,10 @@ import {simulate} from './policy'
 import {encode,bankValue,hero,perform} from '../../src/sim'
 
 const native=process.argv.includes('--native'),samples=Number(process.argv.find(a=>a.startsWith('--n='))?.slice(4)||5)
-const where=native?'native':'web',profile=mkdtempSync(resolve('.tmp/v1','recover-'))
+const where=native?'native':'web',profile=tmp('recover')
 let p!:Page,app:Browser|ElectronApplication,sv:Awaited<ReturnType<typeof preview>>|undefined
 const runs:any[]=[],observations:any[]=[],device:any[]=[],ms:number[]=[]
-const result:any={runs,observations,device,ms,native}
+const result:any={build:buildID(),runs,observations,device,ms,native}
 if(!native)sv=await preview({preview:{port:4260,host:'127.0.0.1'}})
 async function openApp(){
  if(native){
@@ -108,5 +108,5 @@ try{
 }finally{
  if(!result.passed)await snap(p!,'recover-diag').catch(()=>{})
  writeFileSync(report+'/'+where+'-recovery.json',JSON.stringify(result,null,2))
- await quit().catch(()=>{});await sv?.close()
+ await quit().catch(()=>{});await sv?.close();discard(profile)
 }

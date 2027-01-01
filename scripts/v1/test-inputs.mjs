@@ -1,4 +1,4 @@
-/** Make only the inputs used by the three test suites on a clean checkout.
+/** Make only the inputs used by the four test suites on a clean checkout.
  * Existing archived inputs are never replaced. Releases, saves, reports and
  * binary reference builds are not required for the unit tests. */
 import {readFileSync,writeFileSync,existsSync,lstatSync,mkdirSync} from 'node:fs'
@@ -22,8 +22,8 @@ function pathFor(p){
 }
 const sha=buf=>createHash('sha256').update(buf).digest('hex')
 for(const [name,source,expected] of list){
- assert.match(name,/^v0\.[28]\/(src|scripts|tests|assets|archive|package\.json|vite\.config\.ts)(?:\/|$)/)
- assert.match(source,/^(?:assets\/card|scripts|src|tests|test-support)\/|^vite\.config\.ts$/)
+ assert.match(name,/^v(?:0\.[28]|1\.0)\/(src|desktop|scripts|tests|assets|archive|package\.json|vite\.config\.ts)(?:\/|$)/)
+ assert.match(source,/^(?:assets\/card|desktop|scripts|src|tests|test-support)\/|^vite\.config\.ts$/)
  assert.ok(!unique.has(name));unique.add(name)
  const destination=pathFor('archive/'+name)
  if(existsSync(destination)){

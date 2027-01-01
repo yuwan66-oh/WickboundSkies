@@ -1,5 +1,6 @@
 import type {Room,Run} from './model'
-import {hasPact} from './charter'
+import {taleId,tales} from './tales'
+import {hasPact,tierRate} from './charter'
 export type Stop={name:string;room:Room;depth:number;x:number;y:number;gold:number}
 export const atlasNames=['青岚栈道','月涧回廊','枫津古渡']
 const names=['问钟台','竹岫寺','焚潮戍堡','鸣鹤涧','断火炼坊','翠崖茶肆','浮玉阶','赤潮来火','天阶渡','血灯祭坛','沉钟殿','观星台','行脚商贩']
@@ -37,18 +38,30 @@ export function makeMap(layout:number,classic=false,act=1):Stop[]{
 }
 const atlases=chapters.map((_,a)=>positions.map((_,i)=>makeMap(i,false,a+1))),oldMap=makeMap(0,true)
 export const route=atlases[0][0]
-export const mapOf=(r:Run)=>r.classic?oldMap:atlases[(r.act??1)-1][r.layout??0]
-export const roads=(r:Run)=>r.classic?classicLinks:links[r.layout??0]
+const detours=links.map(graph=>[...graph.map((list,i)=>i===3||i===4?[...list,13]:i===5?[...list,14]:list),[5],[6,7]])
+const sideMaps=atlases.map(routes=>routes.map((route,layout)=>tales.map(t=>tales.map(u=>[
+  ...route.map((n,i)=>i===3||i===4?{...n,x:Math.min(n.x,35)}:i===6||i===7?{...n,x:Math.max(n.x,61)}:n),
+  {name:t.name,room:'tale' as const,x:[48,47,49][layout],y:22,depth:2,gold:0},
+  {name:u.name,room:'tale' as const,x:[48,47,49][layout],y:67,depth:3,gold:0}
+]))))
+export function mapOf(r:Pick<Run,'classic'|'act'|'layout'|'entry'|'seed'|'path'|'lands'>):Stop[]{
+ if(r.classic)return oldMap
+ const a=(r.act??1)-1,l=r.layout??0
+ return r.entry?.tier===undefined?atlases[a][l]:sideMaps[a][l][taleId(r,13)][taleId(r,14)]
+}
+export const roads=(r:Run)=>r.classic?classicLinks:(r.entry?.tier===undefined?links:detours)[r.layout??0]
 export const nextStops=(r:Run,id:number|undefined)=>id==null?[0]:roads(r)[id]??[]
 export const available=(r:Run)=>nextStops(r,r.path.at(-1))
 export const risk=(n:Stop)=>n.room==='elite'||n.room==='trial'
 export const progressDepth=(r:Run)=>r.path.filter(i=>i<11).length
 export const multipliers=[1,1.5,2.5,4,6]
-export const multiplier=(r:Run,inc=0)=>Math.min(108,(r.bonus||1)*multipliers[Math.max(0,Math.min(multipliers.length-1,Math.max(0,r.streak+inc-1)+Number(hasPact(r.entry?.contracts,1))))])
-export const bankValue=(r:Run)=>Math.floor(r.pot*multiplier(r))
+export const multiplier=(r:Run,inc=0)=>Math.min(108,Math.round(100*(r.bonus||1)*tierRate(r.entry?.tier)*multipliers[Math.max(0,Math.min(multipliers.length-1,Math.max(0,r.streak+inc-1)+Number(hasPact(r.entry?.contracts,1))))])/100)
+// Rates have two decimal places. Multiply in hundredths before flooring.
+export const cashAt=(pot:number,rate:number)=>Math.floor(pot*Math.round(100*rate)/100)
+export const bankValue=(r:Run)=>cashAt(r.pot,multiplier(r))
 export const carryGain=(r:Run)=>r.act===2?3:2
 // Six wins separate inns. During a carry the player cannot reset the streak by banking.
-export const projectedRate=(r:Run)=>Math.min(108,multiplier(r,6)*carryGain(r))
+export const projectedRate=(r:Run)=>Math.min(108,Math.round(100*multiplier(r,6)*carryGain(r))/100)
 export const spendable=(r:Run)=>Math.max(0,r.pot-(r.locked||0))
 export const goldOf=(r:Run,n:Stop,bonus=0)=>n.gold?Math.floor(n.gold*(hasPact(r.entry?.contracts,3)?1.5:1))+bonus:0
-export const nextValue=(r:Run,n:Stop,bonus=0)=>n.gold?Math.floor((r.pot+goldOf(r,n,bonus))*Math.min(108,multiplier(r,1)*(n.room==='boss'?r.pending||1:1))):bankValue(r)
+export const nextValue=(r:Run,n:Stop,bonus=0)=>n.gold?cashAt(r.pot+goldOf(r,n,bonus),Math.min(108,multiplier(r,1)*(n.room==='boss'?r.pending||1:1))):bankValue(r)

@@ -1,6 +1,6 @@
 import {chromium,_electron} from 'playwright'
 import {createHash} from 'node:crypto'
-import {mkdtempSync} from 'node:fs'
+import {tmp,discard} from '../v11/session'
 import {pathExe} from '../lab'
 import {preview as server} from 'vite'
 import {resolve} from 'node:path'
@@ -15,7 +15,8 @@ import {Reel,exportReel,importReel,bank,encode} from '../../src/sim'
 const native=process.argv.includes('--native')
 const sv=native?undefined:await server({preview:{port:4248,host:'127.0.0.1'}})
 const browser=native?undefined:await chromium.launch({channel:'msedge',headless:true})
-const desktop=native?await _electron.launch({executablePath:pathExe,args:['--user-data-dir='+mkdtempSync(resolve('.tmp/v1','mix-'))]}):undefined
+const dir=native?tmp('mix'):''
+const desktop=native?await _electron.launch({executablePath:pathExe,args:['--user-data-dir='+dir]}):undefined
 const page=desktop?await desktop.firstWindow():await browser!.newPage({viewport:{width:1280,height:720}})
 const o=observe(page)
 const rows:any[]=[],audio:any[]=[],mix:any[]=[]
@@ -75,7 +76,8 @@ try{
      if(u.stage==='rest')keep('rest')
      if(u.stage==='battle'&&b){
        keep(b.act===1?b.surge?'surge':b.room==='boss'?'boss':'battle':b.act===2?b.room==='boss'?'bells':'rain':b.room==='boss'?'dawnwyrm':'caldera')
-       if(b.act===3&&b.phase2&&b.room==='boss')keep('pressure')
+       // The phase-two layer fades out while the Q variation has the lead.
+       if(b.act===3&&b.phase2&&b.room==='boss'&&!b.surge)keep('pressure')
      }
      if(u.stage==='victory')keep('aftersky')
    }
@@ -91,6 +93,7 @@ try{
     await scrub.fill(String(index))
     await ready(page,reel.scenes[index])
     const r=reel.seek(index).game!
+    if(name==='pressure')assert.ok(r.battle?.phase2&&!r.battle.surge&&r.battle.room==='boss')
     const air=name==='aftersky'?'pines':r.act===3?'coals':r.act===2?'drizzle':'pines'
     await checked(name==='pressure'?['pressure','dawnwyrm',air]:[name,air],index)
     console.log(index,name,air,mix.at(-1).peak)
@@ -114,12 +117,12 @@ try{
    audio.push({file,lengthSec:+(a.length/48000).toFixed(3),rms,peak,clip})
    assert.ok(Number.isFinite(peak)&&rms>.0005&&clip===0)
  }
- assert.equal(audio.length,25)
+ assert.equal(audio.length,27)
  assert.equal(fingerprint(),result.source)
  result.passed=true
  console.log('PASS',audio.length,result.allTracks.length,rows)
 }finally{
  if(!result.passed)await snap(page,'music-check-fault').catch(()=>{})
  writeFileSync(report+(native?'/native-sound.json':'/sound-check.json'),JSON.stringify(result,null,2))
- await desktop?.close();await browser?.close();await sv?.close()
+ await desktop?.close();await browser?.close();await sv?.close();if(dir)discard(dir)
 }

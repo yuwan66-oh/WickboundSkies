@@ -76,10 +76,10 @@ describe('初始遗物的护身代价',()=>{
 })
 describe('全图册与新增遗物',()=>{
  it('职业、卡片、徽章和遗物图像各自独立',()=>{
-  expect([classes.length,cards.length,relics.length]).toEqual([3,84,42])
-  expect(new Set(relics.map(r=>r.name)).size).toBe(42)
-  expect(relics.filter((_,n)=>legendary(n))).toHaveLength(6)
-  for(const [folder,n] of [['relic',42],['medal',32],['card',84]] as const){
+  expect([classes.length,cards.length,relics.length]).toEqual([3,93,48])
+  expect(new Set(relics.map(r=>r.name)).size).toBe(48)
+  expect(relics.filter((_,n)=>legendary(n))).toHaveLength(7)
+  for(const [folder,n] of [['relic',48],['medal',36],['card',93]] as const){
    const content=Array.from({length:n},(_,i)=>readFileSync('assets/'+folder+'/'+i+'.webp').toString('base64'))
    expect(new Set(content).size).toBe(n)
   }

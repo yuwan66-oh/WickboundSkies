@@ -5,6 +5,7 @@ import { intact, at, conductive, duplicate, has, hero, hostile, normal, spawn, w
 import * as legacy from './legacy'
 import { hasPact } from './charter'
 import { ring } from './grid'
+import { mount } from './mechanisms'
 import { Rules } from './effects'
 
 export function cost(b:Battle,code:number){return Math.max(0,def(code).cost-(b.surge?1:0))}
@@ -19,6 +20,8 @@ export function valid(b:Battle,index:number,p:number){
   const code=b.hand[index]
   if(!intact(b,p)||code==null||cost(b,code)>b.energy||won(b)||hero(b).hp<=0)return false
   const h=hero(b),u=at(b,p)
+  if(code%100===84&&b.tiles[p].device&&b.tiles[p].device!=='vane')return false
+  if(code%100===87&&b.tiles[p].device&&b.tiles[p].device!=='kiln')return false
   if(code%100===36&&b.hand.length<2)return false
   if([27,53,67].includes(code%100)&&b.units.filter(hostile).length<2)return false
   switch(def(code).aim){
@@ -37,6 +40,7 @@ export function surge(b:Battle){
   b.triggers=0
   b.effects=[{kind:'surge',p:hero(b).pos}]
   b.surge=true;b.meter=0
+  if(has(b,47)){const r=new Rules(b);r.energy(1,'惊蛰冠');r.shield(8)}
   for(const u of b.units)if(hostile(u)&&normal(u)){
     u.fear=true;b.effects.push({kind:'fear',p:u.pos,uid:u.id})
   }
@@ -57,6 +61,7 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
   const r=new Rules(b,card.tags),h=hero(b),u=at(b,p),d=dir(h.pos,p),start=h.pos
   const first=b.history.length===0
   b.effects=[{kind:'cast',p,from:start,msg:label(code)}]
+  if(b.tier!==undefined)b.effects[0].code=code
   b.energy-=cost(b,code); b.hand.splice(index,1)
   r.follow=b.nextAmp;b.nextAmp=1
   r.perfect=card.timed===true&&perfect
@@ -64,6 +69,7 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
   if(!first&&b.history.at(-1)!==main)b.chain++
   b.history.push(main)
   if(!b.surge)b.meter=Math.min(100,b.meter+(first?(hasPact(b.contracts,2)?0:2):b.history.at(-2)!==main?5:0))
+  if(b.tier!==undefined&&b.wind!=null&&r.has(2)&&card.tags.includes('风')&&!r.used('风'))r.shield(4)
   if(r.has(7)&&!b.coin&&card.tags.includes('豪赌')){r.energy(1,'买命钱');b.coin=true}
   const nearestZap=(power:number)=>{
     const a=r.nearest(h.pos)
@@ -81,7 +87,8 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
       for(const q of line(h.pos,d)){
         const a=at(b,q)
         b.effects.push({kind:'wind',p:q,from:h.pos})
-        r.hit(a,id===6?v(12,17):v(12,16),id===6?'穿甲':'风',{scale:id===6&&a?.stun?2:1})
+        if(id===34&&b.tiles[q].device==='vane')r.devices.spin(q,d)
+        r.strike(q,id===6?v(12,17):v(12,16),id===6?'穿甲':'风',{scale:id===6&&a?.stun?2:1})
       }
       break
     case 7:cross(p).forEach(q=>r.rain(q));r.zap(p,v(10,14));break
@@ -96,7 +103,7 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
     case 16:r.move(h,p);r.oil(start);r.draw(1);break
     case 17:if(r.used('风'))r.amp=1.5;cross(p).forEach(q=>r.ignite(q,v(8,12)));break
     case 18:r.shield(v(3,6));r.enter(spawn(b,'keg',p,6));r.pour(near[p]);break
-    case 19:r.pour(zone(p,2));r.hit(u,v(7,11),'斩');if(u)r.stun(u);break
+    case 19:r.pour(zone(p,2));r.strike(p,v(7,11),'斩');if(u)r.stun(u);break
     case 20:r.ignite(r.wind(p,d,1),v(5,8));break
     case 21:r.heal(v(6,10));r.rain(h.pos);break
     case 22:r.ignite(p,v(16,22));break
@@ -161,7 +168,7 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
     }
     case 54:for(const q of cross(p)){
       const z=at(b,q)
-      r.hit(z,v(10,14),'穿甲',{scale:ring(q)===0||z?.stun?2:1})
+      r.strike(q,v(10,14),'穿甲',{scale:ring(q)===0||z?.stun?2:1})
     }break
     case 55:r.smash=2;r.push(u,dir(p,h.pos),v(2,3));r.push(u,d,2);break
     case 56:
@@ -185,14 +192,14 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
     case 66:
       for(const [j,q] of line(start,d).entries()){
         if(j<3)r.mark(q,5,'storm')
-        r.hit(at(b,q),v(7,11),'穿甲')
+        r.strike(q,v(7,11),'穿甲')
       }break
     case 67:{
       const a=r.nearest(p,u)!
       r.mark(a.pos,v(7,11));r.mark(p,v(7,11));r.swap(u!,a);break
     }
     case 68:r.mark(p,v(9,12),'storm');r.draw(1);break
-    case 69:r.pour(cross(p));r.hit(u,v(5,8),'斩');r.mark(p,8);break
+    case 69:r.pour(cross(p));r.strike(p,v(5,8),'斩');r.mark(p,8);break
     case 70:for(const q of cross(p))r.mark(q,v(6,9));if(b.stake>=2.5)r.trigger(p);break
     case 71:{
       const places=b.units.filter(hostile).map(a=>a.pos)
@@ -200,7 +207,7 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
       for(const q of places)r.trigger(q)
       break
     }
-    case 72:r.hit(u,v(8,12),'风');r.pulse(p,2,v(8,12));break
+    case 72:r.strike(p,v(8,12),'风');r.pulse(p,2,v(8,12));break
     case 73:r.smash=2;r.push(u,d,3);if(!u!.stun)r.hit(u,v(7,12),'斩');break
     case 74:r.discard(1);r.shield(v(3,6));r.oil(p);break
     case 75:
@@ -224,11 +231,63 @@ export function cast(b:Battle,index:number,p:number,perfect=false){
     case 82:r.ignite(p,v(6,10)+3*b.tossed);break
     case 83:
       if(b.chain>=3)r.amp=2
-      for(const q of cross(p))r.hit(at(b,q),v(8,11),'雷')
+      for(const q of cross(p))r.strike(q,v(8,11),'雷')
       for(const q of cross(p))r.ignite(q,v(8,11))
       break
+    case 84:
+      r.shield(v(5,8));mount(r,p,'vane');r.devices.spin(p,d)
+      break
+    case 85:{
+      const occupied=b.tiles[p].device
+      r.strike(p,v(7,11),'穿甲')
+      if(occupied)r.devices.activate(p,d)
+      else mount(r,p,'lantern')
+      break
+    }
+    case 86:{
+      const path=line(start,d)
+      const targets=path.map(q=>at(b,q))
+      for(const q of path){
+        b.effects.push({kind:'wind',p:q,from:start})
+        if(b.tiles[q].device==='vane')r.devices.spin(q,d)
+        r.strike(q,v(11,15),'风')
+      }
+      for(const a of targets.reverse())if(a?.hp)r.push(a,d,2)
+      break
+    }
+    case 87:
+      r.shield(v(6,10));mount(r,p,'kiln');r.devices.kindle(p)
+      break
+    case 88:
+      r.discard(1);r.pour(near[p])
+      for(const q of near[p])if(b.tiles[q].device==='kiln')r.devices.kindle(q)
+      r.ignite(p,v(7,11))
+      break
+    case 89:{
+      const oil=!!(b.tiles[p].oil||u?.oil)
+      r.zap(p,v(9,13))
+      for(const q of cells)if(b.tiles[q].device==='lantern')r.devices.strike(q)
+      if(oil)r.ignite(p,6)
+      break
+    }
+    case 90:
+      r.mark(step(p,d),v(8,12),'lock');r.devices.activate(p,d);r.wind(p,d,1)
+      break
+    case 91:
+      r.mark(p,v(8,12),'storm')
+      if(b.tiles[p].device){r.trigger(p);r.devices.activate(p,d)}
+      break
+    case 92:{
+      const shape=cross(p).filter(q=>intact(b,q))
+      for(const q of shape)r.mark(q,v(7,10))
+      for(const q of shape)if(b.tiles[q].device)r.devices.activate(q,q===p?d:dir(p,q))
+      r.flush();r.trigger(p)
+      break
+    }
     default:throw new Error('未知卡牌 '+code)
   }
+  if(card.tags.includes('风')&&b.tiles[p].device==='vane'&&p!==start)r.devices.spin(p,d)
+  r.flush()
   if(b.act===3){remember(b,code,start,p);clearResolvedWarnings(b)}
   if(b.chain>=4&&!b.refund){b.refund=true;r.energy(1,'四连携')}
   for(const t of card.tags)if(!b.used.includes(t))b.used.push(t)

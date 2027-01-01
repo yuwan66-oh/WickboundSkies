@@ -20,7 +20,7 @@ export function pushPath(b:Battle,p:number,d:Dir,n:number){
 }
 // Old fractures never reopen. Each wave removes two outer tiles, not the centre.
 export function cracks(b:Battle){
- if(b.act!==3||b.turn%2!==0)return []
+ if(b.act!==3||(b.tier??0)<8&&b.turn%2!==0)return []
  const start=(b.node*3+b.turn*5)%49
  return cells.map(i=>(i+start)%49).filter(p=>!ring(p)&&intact(b,p)).slice(0,2)
 }
@@ -64,24 +64,24 @@ export function ravine(r:Rules){
  if(oil.length)r.pour(oil)
  for(const q of fire){
    if(b.tiles[q].oil||at(b,q)?.oil)r.ignite(q,5)
-   else if(!b.tiles[q].wet)b.tiles[q].fire=Math.max(b.tiles[q].fire,2)
+   else if(!b.tiles[q].wet){b.tiles[q].fire=Math.max(b.tiles[q].fire,2);if(b.tiles[q].device==='kiln')r.devices.kindle(q)}
  }
  if(b.turn%2===0){
    b.wind=(b.wind+1)%4
    b.effects.push({kind:'gust',p:24,msg:'罡风转'+compass[b.wind]})
  }
 }
-const strikes=new Set([0,2,5,6,7,8,10,11,13,14,17,19,20,22,23,24,26,27,28,29,31,33,34,35,36,38,44,45,46,47,48,52,53,54,58,59,63,65,66,69,70,71,72,73,75,77,79,80,82,83])
+const strikes=new Set([0,2,5,6,7,8,10,11,13,14,17,19,20,22,23,24,26,27,28,29,31,33,34,35,36,38,44,45,46,47,48,52,53,54,58,59,63,65,66,69,70,71,72,73,75,77,79,80,82,83,85,86,88,89,90,91,92])
 // Store relative offsets, never opponent damage numbers, card energy or the player's multipliers.
 export function remember(b:Battle,code:number,from:number,p:number){
  const id=code%100
  if(king(b)?.kind!=='dragon'||!strikes.has(id))return
  const d=dir(from,p)
  let footprint=[p],origin=p
- if([7,17,54,58,59,70,72,77,83].includes(id))footprint=cross(p)
+ if([7,17,54,58,59,70,72,77,83,92].includes(id))footprint=cross(p)
  else if(id===5)footprint=near[p]
  else if(id===65)footprint=[p,step(p,d)].filter(q=>intact(b,q))
- else if([6,34,66,80].includes(id)){footprint=line(from,d);origin=footprint[0]??p}
+ else if([6,34,66,80,86].includes(id)){footprint=line(from,d);origin=footprint[0]??p}
  else if([14,33].includes(id)){origin=from;footprint=near[from]}
  else if([23,27,28,35,53,71].includes(id)){
     footprint=[...new Set(b.effects.filter(e=>id===71?e.kind==='rune':id===23?e.kind==='blast':e.kind==='hit'&&!e.ally).map(e=>e.p))]
@@ -94,7 +94,7 @@ export function imprintText(b:Battle){
  const record=b.imprint
  if(!record)return ''
  const id=record.code%100
- const form=[14,33,5].includes(id)?'四邻':[7,17,54,58,59,70,72,77,83].includes(id)?'十字':[6,34,66,80].includes(id)?'直线':record.offsets.length===1?'单点':'散列'
+ const form=[14,33,5].includes(id)?'四邻':[7,17,54,58,59,70,72,77,83,92].includes(id)?'十字':[6,34,66,80,86].includes(id)?'直线':record.offsets.length===1?'单点':'散列'
  return label(record.code)+' · '+form+' '+record.offsets.length+' 格'
 }
 export function dragonMirror(b:Battle,k:ReturnType<typeof king>){
@@ -102,7 +102,7 @@ export function dragonMirror(b:Battle,k:ReturnType<typeof king>){
  if(k?.kind!=='dragon'||!imprint)return
  const p=hero(b).pos
  const area=imprint.offsets.map(([x,y])=>xy(X(p)+x,Y(p)+y)).filter(q=>intact(b,q))
- const w:Intent={source:k.id,from:k.pos,dmg:b.phase2?18:14,mirror:imprint.code,cells:area,name:'镜影 · '+label(imprint.code)}
+ const w:Intent={source:k.id,from:k.pos,dmg:b.phase2?((b.tier??0)>=4?21:18):14,mirror:imprint.code,cells:area,name:'镜影 · '+label(imprint.code)}
  b.warnings.push(w)
  // Reserve a reachable, visibly marked refuge. It also absorbs the gust at end of turn.
  const reach=hero(b).oil?1:2

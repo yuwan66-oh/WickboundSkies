@@ -1,7 +1,7 @@
 in vec2 aPosition;
 out vec2 uv;
 out vec2 screen;
-uniform vec4 uInputSize;
+uniform highp vec4 uInputSize;
 uniform vec4 uOutputFrame;
 uniform vec4 uOutputTexture;
 void main(){

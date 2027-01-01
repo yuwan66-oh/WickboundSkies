@@ -1,9 +1,14 @@
 import {axes, cross, ring, cells, dist, inside, near, shuffled, step, type Dir} from './grid'
 import {relics, type Tag} from './catalog'
+import {DeviceChain} from './mechanisms'
+import {dir} from './grid'
 import {pushPath} from './weather'
 import {bells,intact,isBoss,at, chainAmp, conductive, has, hero, hostile, king, spawn, warded, type Battle, type Beat, type Element, type Unit, type Rune} from './model'
 
 export const TRIGGER_LIMIT=49
+// The challenge premium is compulsory. The pen forfeits protection only
+// when the player's own streak, pact and interlude carry exceed ×6.
+export const penGuard=(b:Pick<Battle,'stake'|'tier'>)=>b.stake*10<=6*(10+(b.tier??0))
 
 /** All reactions use the same board whether the initiator is the player, AI or terrain.
  * One rule context per card / enemy action prevents a burning barrel re-entering itself.
@@ -17,6 +22,9 @@ export class Rules {
   perfect=false
   smash=1
   burned=new Set<number>()
+  private chain?:DeviceChain
+  get devices(){return this.chain??=new DeviceChain(this)}
+  flush(){this.chain?.flush()}
   constructor(b:Battle,tags:Tag[]=[]){this.b=b;this.tagSet=tags}
   get h(){return hero(this.b)}
   get player(){return !!this.tagSet.length}
@@ -59,6 +67,9 @@ export class Rules {
     const b=this.b
     if(!this.player||b.reactions.includes(key))return
     b.reactions.push(key);b.chain++
+    if(key==='油火'&&b.tier!==undefined&&!b.oilGuard&&this.has(0)){
+      b.oilGuard=true;this.shield(4)
+    }
     if(key==='油火'&&this.has(35))this.shield(5)
     if(!b.surge)b.meter=Math.min(100,b.meter+4)
   }
@@ -76,9 +87,9 @@ export class Rules {
     const b=this.b,k=king(b)
     if(!k||!k.hp||b.units.filter(hostile).length>=6)return
     const dst=cells.filter(p=>intact(b,p)&&!at(b,p)&&!b.tiles[p].fire).sort((a,z)=>dist(a,k.pos)-dist(z,k.pos))[0]
-    if(dst!=null){const u=spawn(b,b.phase2?'wolf':'fox',dst,b.phase2?20:12);if((b.contracts??0)&2)u.guard++;b.effects.push({kind:'summon',uid:u.id,p:dst})}
+    if(dst!=null){const u=spawn(b,b.phase2?'wolf':'fox',dst,b.phase2?20:12);if((b.contracts??0)&2)u.guard++;if((b.tier??0)>=3)u.guard+=2;b.effects.push({kind:'summon',uid:u.id,p:dst})}
   }
-  hit(u:Unit|undefined,base:number,el:Element,flags:{soaked?:boolean;blast?:boolean;jump?:boolean;by?:number;scale?:number;cause?:string}={}){
+  hit(u:Unit|undefined,base:number,el:Element,flags:{charged?:boolean;soaked?:boolean;blast?:boolean;jump?:boolean;by?:number;scale?:number;cause?:string}={}){
     if(!u||u.hp<=0||base<=0)return
     const b=this.b, p=u.pos, ally=u.kind==='hero', oily=u.oil||b.tiles[p].oil
     const empowered=this.player&&!ally&&!['灼烧','禁区','钟尽','失血','敌袭','分担','碎钟','镜影','坍塌'].includes(el)
@@ -120,7 +131,7 @@ export class Rules {
       relic(22,2.5,(bolt&&this.used('火'))||(fire&&this.used('雷')))
       relic(23,3,(fire||bolt)&&this.used('推撞'))
       const wet=!!(flags.soaked||u.wet||b.tiles[p].wet)
-      if(seal&&this.has(24)&&b.stake<=6)add(3,'点睛笔')
+      if(seal&&this.has(24)&&penGuard(b))add(3,'点睛笔')
       relic(24,1.25,seal&&this.used('推撞'))
       relic(25,1.6,(bolt||seal)&&wet)
       relic(26,2,fire&&wet)
@@ -137,6 +148,9 @@ export class Rules {
       relic(39,2.5,(crash||wind)&&!!(u.stun||u.fear))
       if(this.has(40))relic(40,2.25,(bolt||seal)&&new Set(b.history).size>=3)
       relic(41,2,b.surge&&magic)
+      relic(42,1.5,bolt&&(flags.charged??!!(u.charge||b.tiles[p].charge)))
+      relic(44,1.6,!!b.awakened&&(wind||crash))
+      relic(46,1.75,seal&&(b.triggers??0)>=2)
     }
     if(flags.jump)mul(1.5,'导电')
     if(b.act===2&&bolt&&b.rainRow!==undefined&&Math.floor(p/7)===b.rainRow&&b.tiles[p].charge)mul(1.5,'高压雨线')
@@ -180,6 +194,15 @@ export class Rules {
         }else this.oil(p)
       }
     }else if(isBoss(u))this.phase()
+    if(b.tiles[p].device==='lantern'&&!['失血','钟尽','禁区','坍塌','分担','碎钟'].includes(el))this.devices.strike(p)
+    if(b.tiles[p].device==='kiln'&&fire)this.devices.kindle(p)
+  }
+  strike(p:number,base:number,el:Element,flags:Parameters<Rules['hit']>[3]={}){
+    if(!intact(this.b,p))return
+    const u=at(this.b,p)
+    if(u)this.hit(u,base,el,flags)
+    else if(this.b.tiles[p].device==='lantern')this.devices.strike(p)
+    else if(el==='火'&&this.b.tiles[p].device==='kiln')this.devices.kindle(p)
   }
   oil(p:number){this.pour([p])}
   pour(targets:number[]){
@@ -203,7 +226,7 @@ export class Rules {
     if(u){u.oil=false;u.wet=0}
     b.effects.push({kind:'blast',p,msg:blast?'爆燃':'点燃'})
     if(blast)this.link('油火')
-    this.hit(u,power,'火',{blast,soaked})
+    this.strike(p,power,'火',{blast,soaked})
     if(blast){
       for(const q of near[p]){
         if(b.tiles[q].oil||at(b,q)?.oil)this.ignite(q,power)
@@ -217,13 +240,14 @@ export class Rules {
     if(u)u.wet=3
     this.b.effects.push({kind:'buff',p,msg:'潮湿'})
   }
-  zap(p:number,power:number){
+  zap(p:number,power:number,overload=false){
     if(!intact(this.b,p))return
     const b=this.b, visited=new Set([p]), queue:[[number,number],...[number,number][]]=[[p,p]]
     // An arc may cross adjacent bodies and connected wet/charged floor.
     // Conductors can also bridge a single empty cell to another conductor.
     for(let i=0;i<queue.length;i++){
       const [q,from]=queue[i],t=b.tiles[q],u=at(b,q)
+      const charged=!!(overload||t.charge||u?.charge)
       const conductor=t.wet>0||t.charge>0||!!(u&&conductive(b,u))
       b.effects.push({kind:'spark',p:q,from})
       t.charge=2;t.trap=0
@@ -238,12 +262,12 @@ export class Rules {
       }
       if(u){
         if(q!==p)this.link('跳电')
-        u.charge=2;this.hit(u,power,'雷',{jump:q!==p})
-      }
+        u.charge=2;this.hit(u,power,'雷',{jump:q!==p,charged})
+      }else if(t.device==='lantern')this.devices.strike(q)
       for(const r of near[q]){
         if(visited.has(r)||!intact(b,r))continue
         const a=at(b,r),ground=b.tiles[r]
-        if(a||ground.wet||ground.charge){visited.add(r);queue.push([r,q])}
+        if(a||ground.wet||ground.charge||ground.device==='lantern'||q===p&&overload){visited.add(r);queue.push([r,q])}
       }
       if(conductor)for(const v of b.units){
         if(v.hp&&dist(q,v.pos)===2&&!visited.has(v.pos)&&conductive(b,v)){
@@ -273,12 +297,12 @@ export class Rules {
       if(!mark||!intact(b,q))continue
       delete t.rune
       b.triggers=(b.triggers??0)+1
-      if(!b.runeGuard&&this.has(24)){b.runeGuard=true;source.shield(b.stake<=6?5:2)}
+      if(!b.runeGuard&&this.has(24)){b.runeGuard=true;source.shield(penGuard(b)?5:2)}
       b.effects.push({kind:'trigger',p:q,from:p,value:mark.power,msg:'符阵 · '+b.triggers})
       source.link('符阵')
       const u=at(b,q)
       if(mark.mode==='lock'&&u)source.stun(u)
-      for(const v of cross(q))source.hit(at(b,v),q===v?mark.power:Math.ceil(mark.power/2),'符印')
+      for(const v of cross(q))source.strike(v,q===v?mark.power:Math.ceil(mark.power/2),'符印')
       if(mark.mode==='storm')source.zap(q,5)
       for(const v of near[q]){
         if(b.tiles[v].rune&&!seen.has(v)){seen.add(v);queue.push(v)}
@@ -312,33 +336,51 @@ export class Rules {
     this.b.effects.push({kind:'move',p:y,from:x,uid:a.id},{kind:'move',p:x,from:y,uid:z.id})
     this.enter(a);this.enter(z)
   }
-  push(u:Unit|undefined,d:Dir,n:number){
+  forced(u:Unit,p:number){
+    const last=u.pos
+    if(!this.move(u,p))return false
+    const fixture=this.b.tiles[p].device
+    if(fixture==='lantern')this.devices.strike(p)
+    if(fixture==='vane')this.devices.spin(p,dir(last,p))
+    return true
+  }
+  push(u:Unit|undefined,d:Dir,n:number,fixed=false){
     if(!u)return
-    if(u.kind==='king'&&this.b.phase2)n--
-    for(const q of pushPath(this.b,u.pos,d,n)){
+    if(!fixed&&u.kind==='king'&&this.b.phase2)n--
+    const path=fixed?[step(u.pos,d),step(u.pos,d,2)]:pushPath(this.b,u.pos,d,n)
+    for(const q of path){
       if(!u.hp)break
       const other=at(this.b,q)
       if(!intact(this.b,q)||other){
         this.link('碰撞')
         this.hit(u,6,'推撞');this.stun(u)
-        if(other){this.hit(other,6,'推撞');this.stun(other)}
+        if(other){
+          this.hit(other,6,'推撞');this.stun(other)
+          if(this.b.tiles[q].device==='vane')this.devices.spin(q,dir(u.pos,q))
+        }
         break
       }
-      this.move(u,q)
+      this.forced(u,q)
     }
+    this.flush()
   }
   wind(p:number,d:Dir,n:number,damage=0){
     const b=this.b,u=at(b,p),t=b.tiles[p]
     if(!intact(b,p))return p
     const oil=t.oil||u?.oil,fire=t.fire
     b.effects.push({kind:'wind',from:p,p:intact(b,step(p,d))?step(p,d):p})
+    if(t.device==='vane')this.devices.spin(p,d)
+    let prev=p
     for(const q of pushPath(b,p,d,n)){
       if(!intact(b,q))break
+      if(b.tiles[q].device==='vane')this.devices.spin(q,dir(prev,q))
+      prev=q
       if(oil)this.oil(q)
       if(fire)this.ignite(q,5)
     }
-    if(damage)this.hit(u,damage,'风')
+    if(damage)this.strike(p,damage,'风')
     this.push(u,d,n)
+    this.flush()
     return u?.pos??p
   }
   nearest(p:number,exclude?:Unit){

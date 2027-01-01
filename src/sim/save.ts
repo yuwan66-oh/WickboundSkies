@@ -3,9 +3,9 @@ import { inside } from './grid'
 import { newSave } from './run'
 import {available, mapOf, nextStops, pickLayout} from './atlas'
 import {badges} from './ledger'
-import {dailySeed,dateOK,learned,validPacts, seedOK, validateEntry} from './charter'
+import {dailySeed,dateOK,entryRelics,ownCard,validTier,learned,validPacts, seedOK, validateEntry} from './charter'
 import {goodsCost} from './market'
-import { names,won, type Save } from './model'
+import { deviceNames,names,won, type Save,type Entry } from './model'
 
 export const LEGACY_KEY='wickbound.save.1', SLOT_KEY='wickbound.current.2'
 export const slots=[0,1,2]
@@ -21,20 +21,21 @@ export function encode(s:Save){
 }
 // Stored tuples use the exact lengths emitted by log(). A valid tuple can still
 // be illegal at a particular point. The replay engine checks that separately.
-export function validActions(a:unknown){
+export function validActions(a:unknown,entry?:Entry){
   return Array.isArray(a)&&a.every(c=>{
     if(!Array.isArray(c)||!c.length||c.length>4||!c.slice(1).every(Number.isSafeInteger))return false
     const [op,i,p,f]=c
     switch(op){
      case 'cross':return c.length===2&&(i===0||i===1)
-     case 'visit':return c.length===2&&i>=0&&i<13
+     case 'visit':return c.length===2&&i>=0&&i<(entry?.tier!==undefined?15:13)
+     case 'tale':return entry?.tier!==undefined&&c.length===2&&(i===0||i===1)
      case 'play':return c.length===4&&(i===-2||i>=0&&i<9)&&inside(p)&&(f===0||f===1&&i!==-2)
      case 'take':return c.length===2&&i>=0&&i<3
      case 'heal':return c.length===2&&i===-1
      case 'upgrade':case 'thin':return c.length===2&&i>=0&&i<1000000
      case 'buy':return c.length===3&&i>=0&&i<tags.length&&p>=0&&p<3
      case 'draw':return c.length===3&&i===0&&p===0
-     case 'swap':return c.length===3&&i>=0&&i<relics.length&&p===0
+     case 'swap':return c.length===3&&i>=0&&i<entryRelics(entry)&&p===0
      case 'redraw':case 'skip':case 'end':case 'surge':case 'leave':case 'bank':case 'open':return c.length===1
      default:return false
     }
@@ -59,24 +60,30 @@ export function decode(raw:string|null){
       ||[t.patterns,t.rumble,t.hideLesson].some(v=>v!==undefined&&!bool(v))
       ||t.pad!==undefined&&(!Array.isArray(t.pad)||t.pad.length!==12||new Set(t.pad).size!==12||!t.pad.every(i=>nat(i)&&i<12))
       ||![t.calm,t.reduced,t.fast,t.mute].every(bool)||p.best>100||p.pity>=20)return
+    if(s.tier!==undefined&&(!validTier(s.tier)||s.tier>0&&!p.clears))return
     const medalList=(a:number[])=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(id=>nat(id)&&id<badges.length)
     const itemList=(a:number[])=>Array.isArray(a)&&a.every(id=>nat(id)&&id<relics.length)
-    const pages=(a:number[][])=>Array.isArray(a)&&a.every(path=>Array.isArray(path)&&path.every(i=>nat(i)&&i<13))
+    const pages=(a:number[][])=>Array.isArray(a)&&a.every(path=>Array.isArray(path)&&path.every(i=>nat(i)&&i<15))
     if(!Array.isArray(p.upgrades)||new Set(p.upgrades).size!==p.upgrades.length)return
     if(![p.marks??0,p.clears??0,p.endlessBest??0].every(nat)||!medalList(p.badges??[]))return
     if(p.history&&!p.history.every(h=>validateEntry(h.entry)&&[1,2,3].includes(h.act)&&h.act===h.survived%3+1&&pages(h.pages)&&h.pages.length===h.survived+1&&medalList(h.badges)&&
       ['defeat','victory','retired'].includes(h.status)&&[h.id,h.act,h.floor,h.turns,h.hit,h.gold,h.lost,h.score,h.survived].every(nat)&&itemList(h.relics)&&codes(h.deck)))return
     if(p.board&&!p.board.every(z=>[z.day,z.role,z.score,z.floor,z.turns,z.seed].every(nat)&&classes[z.role]&&dateOK(z.day)&&dailySeed(z.day)===z.seed&&bool(z.won)))return
-    if(s.last&&(!validateEntry(s.last.entry)||!validActions(s.last.actions)))return
+    if(s.last&&(!validateEntry(s.last.entry)||!validActions(s.last.actions,s.last.entry)))return
     if(r){
       const b=r.battle,route=mapOf(r)
       if((r.classic!==undefined&&!bool(r.classic))||!bool(r.jackpot)||r.archived!==undefined&&!bool(r.archived)||r.stars!==undefined&&!bool(r.stars))return
       if(r.classic&&(![0,1].includes(r.role)||!['battle','map','chest','pick','victory','defeat','rest'].includes(r.stage)))return
       if(!r.classic&&(![0,1].includes(r.insight!)||r.entry?.mode!=='endless'&&r.lands!>=3||
         new Set(r.relics).size!==r.relics.length||!!r.locked!==(r.pending!==1)))return
-      if(!r.classic&&(!validateEntry(r.entry!)||!validActions(r.actions)||r.entry!.seed!==r.seed||r.entry!.role!==r.role||
+      if(!r.classic&&(!validateEntry(r.entry!)||!validActions(r.actions,r.entry)||r.entry!.seed!==r.seed||r.entry!.role!==r.role||
         !nat(r.drawPity!)||r.drawPity!>=20||!bool(r.practice!)||r.layout!==pickLayout(r.seed,(r.lands??0)+1)||!nat(r.lands!)||r.act!==r.lands!%3+1||!pages(r.books!)||r.books!.length!==r.lands||!medalList(r.newBadges!)||![r.previous!,r.stamp!,r.insight!,r.bonus!,r.locked!,r.pending!].every(nat)||r.locked!>r.pot||r.bonus!<1||r.bonus!>18||![1,2,3].includes(r.pending!)))return
       if(r.classic&&(r.entry||r.actions||r.practice||r.path.some(id=>id>10)||r.deck.some(id=>id%100>=48)||r.relics.some(id=>id>=24)))return
+      const modern=r.entry?.tier!==undefined,capacity=entryRelics(r.entry)
+      if(r.stage==='tale'&&(!modern||!([13,14].includes(r.path.at(-1)!))||b))return
+      if(r.taleChoice!==undefined&&(r.stage!=='tale'||![0,1].includes(r.taleChoice)||typeof r.taleGift!=='string'||r.taleGift.length>90||/[<>&]/.test(r.taleGift)))return
+      if(r.taleChoice===undefined&&r.taleGift!==undefined)return
+      if([...r.deck,...r.options].some(id=>!ownCard(r.entry,id%100))||r.relics.some(id=>id>=capacity))return
       if(r.stage==='stars'&&r.path.at(-1)!==11)return
       if(r.stage==='trader'){
         const d=r.shop,prize=(i:number)=>i===-1||nat(i)&&i<relics.length
@@ -84,21 +91,26 @@ export function decode(raw:string|null){
           typeof d.done!=='string'||/[<>]/.test(d.done)||d.offers.length!==tags.length||
           !d.offers.every((a,i)=>codes(a)&&a.length===3&&a.every(n=>n<cards.length&&cards[n].tags.includes(tags[i]))))return
       }else if(r.shop)return
-      if(!['map','battle','pick','rest','chest','victory','defeat','stars','trader','inn'].includes(r.stage)
+      if(!['map','battle','pick','rest','chest','victory','defeat','stars','trader','inn','tale'].includes(r.stage)
         ||!nat(r.role)||!classes[r.role]||!r.path.every((id,i)=>nextStops(r,i?r.path[i-1]:undefined).includes(id))
         ||!codes(r.deck)||!r.deck.length||!codes(r.options)||!r.relics.every(id=>nat(id)&&id<relics.length)
         ||![r.seed,r.rng,r.hp,r.pot,r.streak,r.meter].every(nat)||r.hp>r.max||!r.stats)return
-      if(!seedOK(r.seed)||!seedOK(r.rng)||r.meter>100||r.path.length>9||!nat(r.max)||!r.max||!nat(r.progress)||r.progress>100)return
+      if(!seedOK(r.seed)||!seedOK(r.rng)||r.meter>100||r.path.length>(modern?11:9)||!nat(r.max)||!r.max||!nat(r.progress)||r.progress>100)return
       if(![r.saved,r.lost,r.lastReward,r.picks].every(nat)||typeof r.restAction!=='string'||/[<>]/.test(r.restAction))return
       const stats=r.stats
       if(![stats.turns,stats.plays,stats.peak,stats.bestHit,stats.damage,stats.fire,stats.jumps,stats.collisions,
         stats.friendly,stats.surges,stats.perfect,stats.kills].every(nat))return
       if(!r.classic&&![stats.peal??0,stats.seals??0,stats.rain??0,stats.banks??0,stats.bosses??0,stats.elites??0,stats.fall??0,stats.reflected??0].every(nat))return
-      if(r.stage==='pick'&&(r.options.length!==3||!(nat(r.prize)||r.prize===-1&&r.relics.length===relics.length)||r.prize>=relics.length||!r.picks||r.picks>3))return
+      if(r.stage==='pick'&&(r.options.length!==3||!(nat(r.prize)||r.prize===-1&&r.relics.length===capacity)||r.prize>=capacity||!r.picks||r.picks>3))return
       if(['battle','chest','pick','defeat','victory','inn'].includes(r.stage)&&!b)return
       if(r.stage==='map'&&!available(r).length||r.stage==='rest'&&r.path.at(-1)!==5)return
       if(r.stage==='inn'&&(r.classic||!b||b.room!=='boss'||!r.hp||r.act===3&&r.entry?.mode!=='endless'))return
       if(b){
+        if(b.oilGuard!==undefined&&(!modern||!bool(b.oilGuard)))return
+        if(b.tier!==r.entry?.tier||b.awakened!==undefined&&(!modern||!bool(b.awakened)))return
+        if(!b.tiles.every(t=>(t.device===undefined||modern&&!t.gone&&typeof t.device==='string'&&Object.hasOwn(deviceNames,t.device))
+           &&(t.heat===undefined||t.device==='kiln'&&nat(t.heat)&&t.heat<=2)))return
+        if(b.relics.some(i=>i>=capacity)||[b.hand,b.draw,b.out,b.discard,b.spent].some(xs=>xs.some(id=>!ownCard(r.entry,id%100))))return
         if(r.stage==='battle'&&won(b)||r.stage==='defeat'&&r.hp>0)return
         if(r.classic&&(
           b.units.some(u=>!['hero','fox','bow','guard','wolf','mage','king','keg'].includes(u.kind))||

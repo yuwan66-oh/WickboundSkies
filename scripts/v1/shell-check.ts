@@ -1,6 +1,7 @@
 import { _electron, type ElectronApplication,type Page } from 'playwright'
 import {deepEqual,strictEqual,ok} from 'node:assert/strict'
-import {mkdtempSync,readdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {tmp,discard,buildID} from '../v11/session'
+import {readdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {spawn} from 'node:child_process'
 import {createRequire} from 'node:module'
@@ -12,9 +13,9 @@ const argv=process.argv.slice(2)
 const prod=argv.includes('--native')
 const executable=prod?pathExe:createRequire(import.meta.url)('electron') as string
 const out=prod?'shell':'shell-dev'
-const folder=mkdtempSync(resolve('.tmp/v1',out+'-'))
+const folder=tmp(out)
 const args=['--user-data-dir='+folder,...(prod?[]:[resolve('.')])]
-const result:any={passes:[],prod,observations:[]}
+const result:any={build:prod?buildID():undefined,passes:[],prod,observations:[]}
 let app:ElectronApplication|undefined,page:Page
 const wait=async(n=120)=>new Promise(resolve=>setTimeout(resolve,n))
 const launch=async(phase:string)=>{
@@ -128,5 +129,5 @@ async function shell(){
 try{await shell()}finally{
  if(!result.passed){console.log(JSON.stringify(result).slice(-1600));if(app)await snap(page!,out+'-diagnostic').catch(()=>{})}
  writeFileSync(report+'/'+out+'.json',JSON.stringify(result,null,2))
- await close()
+ await close();discard(folder)
 }

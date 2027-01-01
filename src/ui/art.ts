@@ -1,12 +1,14 @@
-import {createElement, Gamepad2, Accessibility, BookOpen, Settings, Anvil, Volume2, VolumeX, Coins, X, ChevronRight, RotateCcw, Maximize, Shield, CircleHelp, ArrowLeft, Swords, Wind, Zap, Droplet, Flame, Shuffle, Hand, Footprints, Sparkles, Gem, Orbit, Dices, ChevronsRight, Skull, Crown, CupSoda, Heart, ArrowUp, Trash2, Layers, Check, Compass, Goal, TriangleAlert, Clock3, ScrollText, Mountain, Eye, LockKeyhole, ArrowRight, ChevronsUp, CircleDot, Bolt, Hexagon, Feather, Landmark } from 'lucide'
+import {createElement, Play, Gamepad2, Accessibility, BookOpen, Settings, Anvil, Volume2, VolumeX, Coins, X, ChevronRight, RotateCcw, Maximize, Shield, CircleHelp, ArrowLeft, Swords, Wind, Zap, Droplet, Flame, Shuffle, Hand, Footprints, Sparkles, Gem, Orbit, Dices, ChevronsRight, Skull, Crown, CupSoda, Heart, ArrowUp, Trash2, Layers, Check, Compass, Goal, TriangleAlert, Clock3, ScrollText, Mountain, Eye, LockKeyhole, ArrowRight, ChevronsUp, CircleDot, Bolt, Hexagon, Feather, Landmark } from 'lucide'
 import {legendary,classes, def, label, rules, relics, type Tag, type Save, type Run, type Battle, cost} from '../sim'
-export const icons={Gamepad2,Accessibility,BookOpen,Settings,Anvil,Volume2,VolumeX,Coins,X,ChevronRight,RotateCcw,Maximize,Shield,CircleHelp,ArrowLeft,Swords,Wind,Zap,Droplet,Flame,Shuffle,Hand,Footprints,Sparkles,Gem,Orbit,Dices,ChevronsRight,Skull,Crown,CupSoda,Heart,ArrowUp,Trash2,Layers,Check,Compass,Goal,TriangleAlert,Clock3,ScrollText,Mountain,Eye,LockKeyhole,ArrowRight,ChevronsUp,CircleDot,Bolt,Hexagon,Feather,Landmark}
+export const icons={Play,Gamepad2,Accessibility,BookOpen,Settings,Anvil,Volume2,VolumeX,Coins,X,ChevronRight,RotateCcw,Maximize,Shield,CircleHelp,ArrowLeft,Swords,Wind,Zap,Droplet,Flame,Shuffle,Hand,Footprints,Sparkles,Gem,Orbit,Dices,ChevronsRight,Skull,Crown,CupSoda,Heart,ArrowUp,Trash2,Layers,Check,Compass,Goal,TriangleAlert,Clock3,ScrollText,Mountain,Eye,LockKeyhole,ArrowRight,ChevronsUp,CircleDot,Bolt,Hexagon,Feather,Landmark}
 export type Icon = keyof typeof icons
 import {rules as classicRules,relics as classicRelics} from '../sim/legacy'
-let classic=false
-export function useClassicRules(active=false){classic=active}
-const textFor=(code:number)=>classic?classicRules(code):rules(code)
-const itemFor=(id:number)=>classic?classicRelics[id]:relics[id]
+let classic=false,edition100=false
+export function useClassicRules(active=false,old=false){classic=active;edition100=old}
+export const displayTag=(t:string)=>t==='豪赌'?'行险':t
+export const displayRules=(t:string)=>t.replaceAll('豪赌','行险')
+const textFor=(code:number)=>displayRules(classic?classicRules(code):rules(code))
+export const itemFor=(id:number)=>classic?classicRelics[id]:edition100&&id===0?{...relics[id],desc:'爆燃基础伤害 +2。自身受到的火伤乘 0.8。'}:edition100&&id===2?{...relics[id],desc:'风牌之后，雷伤 ×1.5，自身雷伤减半。'}:relics[id]
 const cache=new Map<Icon,string>()
 export function icon(id:Icon){
   if(!cache.has(id))cache.set(id,createElement(icons[id]).outerHTML)
@@ -17,7 +19,7 @@ export const coin=()=>'<span class="coin"></span>'
 export const face=(role:number)=>`<img class="face" src="./props/face${role}.webp" alt="${classes[role].name}">`
 export const btn=(action:string,text:string,style='',data='',title='')=>`<button class="ui-btn ${style}" data-do="${action}" ${data} ${title?'aria-label="'+title+'" title="'+title+'"':''}>${text}</button>`
 export const small=(key:string,ico:Icon,title:string)=>btn(key,icon(ico),'icon-btn','',title)
-export const tag=(t:Tag)=>`<span class="tag" data-tag="${t}">${icon(tagIcon[t])}${t}</span>`
+export const tag=(t:Tag)=>`<span class="tag" data-tag="${t}">${icon(tagIcon[t])}${displayTag(t)}</span>`
 export const tagList=(a:string[])=>a.map(t=>tag(t as Tag)).join('')
 export function cardArt(code:number,attr='',i=-1,b?:Battle){
   const c=def(code),n=b?cost(b,code):c.cost
@@ -36,7 +38,7 @@ export function cardArt(code:number,attr='',i=-1,b?:Battle){
 export const trinket=(id:number)=>`<img class="trinket" src="./relic/${id}.webp" alt="${relics[id].name}">`
 export function relicRow(id:number){
  const r=itemFor(id)
- return `<div class="relic-row">${trinket(id)}<div><h4>${r.name} ${legendary(id)?'<em>传说</em>':''}</h4><div class="tags">${tagList(r.tags)}</div><p>${r.desc}</p></div></div>`
+ return `<div class="relic-row">${trinket(id)}<div><h4>${r.name} ${legendary(id)?'<em>传说</em>':''}</h4><div class="tags">${tagList(r.tags)}</div><p>${displayRules(r.desc)}</p></div></div>`
 }
 export function top(s:Save,title='',showRelic=true){
   const r=s.game,h=r?.battle?.units[0]
@@ -46,7 +48,7 @@ export function top(s:Save,title='',showRelic=true){
       ${btn('deck',face(r.role),'portrait','',classes[r.role].name+' · 查看构筑')}
       <div class="hpbar"><div class="fill" style="width:${r.hp/r.max*100}%"></div><strong>${r.hp} / ${r.max}</strong></div>
       ${shield?`<div class="shield">${icon('Shield')}${shield}</div>`:''}
-      ${showRelic?`<div class="equipped">${r.relics.slice(-8).map(i=>btn('deck',trinket(i),'',`data-tip="${i}"`,itemFor(i).name+' · '+itemFor(i).desc)).join('')}${r.relics.length>8?btn('deck','+'+(r.relics.length-8),'more-relics','','查看全部遗物'):''}</div>`:''}
+      ${showRelic?`<div class="equipped">${r.relics.slice(-8).map(i=>btn('deck',trinket(i),'',`data-tip="${i}"`,itemFor(i).name+' · '+displayRules(itemFor(i).desc))).join('')}${r.relics.length>8?btn('deck','+'+(r.relics.length-8),'more-relics','','查看全部遗物'):''}</div>`:''}
     </div>`:''}
     ${title?`<div class="roomname">${title}</div>`:''}
     <div class="bar">

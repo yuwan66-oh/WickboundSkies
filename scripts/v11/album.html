@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>烬海悬灯 · 惊雷奇遇录</title>
+<link rel="icon" href="../../assets/icon.png">
+<style>
+@font-face{font-family:Brush;src:url(../../assets/fonts/brush.woff2)}
+@font-face{font-family:Song;src:url(../../assets/fonts/song.woff2)}
+@font-face{font-family:Title;src:url(../../assets/fonts/title.woff2)}
+:root{--gold:#ffd891;--paper:#ffefd1;--line:#d3b06b57;--mist:#b9cfca;--jade:#9adcca;--red:#942d23;--night:#08191c;--script:Brush,Song,serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Song,'Microsoft YaHei',serif;background:#071216;color:var(--paper)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(95deg,#06151bee 12%,#071d20bf),linear-gradient(#070d0c47,#071216 98%),url(../../assets/art/rain.webp) center/cover}
+main{margin:auto;max-width:1850px;width:94%;padding:max(1.4vw,20px) 0}
+header{display:flex;align-items:center;gap:1.3em}
+header img{width:clamp(45px,4.4vw,85px)}
+h1,h2,h3,p{margin:0}
+h1{font:clamp(34px,3.65vw,72px)/1.12 var(--script);letter-spacing:.08em;color:var(--gold)}
+.eyebrow{color:var(--mist);font:small-caps 500 clamp(11px,.9vw,16px) Georgia;letter-spacing:.25em}
+.meta{margin-left:auto;text-align:right;color:var(--mist);font-size:14px}
+.stamp{display:grid;grid-template-columns:repeat(2,1fr);width:2.6em;height:2.6em;place-content:center;text-align:center;color:#fff2c9;background:#98291c;box-shadow:inset 0 0 0 2px #7e231a,inset 0 0 0 3px #efb983;font:clamp(16px,1.33vw,24px)/1 var(--script);padding:.18em;transform:rotate(-5deg);border-radius:3px}
+nav{display:flex;align-items:center;border-bottom:1px solid var(--line);margin:1.3em 0;gap:clamp(11px,1.8vw,35px);overflow:auto;white-space:nowrap}
+button,a{border:0;color:inherit;background:none;font:inherit;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid #99dec9;outline-offset:-2px}
+button:disabled{cursor:default;opacity:.4}
+nav button{padding:.4em .3em;color:#dad1b9;font-size:clamp(16px,1.28vw,23px);border-bottom:3px solid transparent;font-family:Title,Song,serif}
+.audit{margin-left:auto;font:clamp(14px,1.2vw,20px)/1.45 Title,Song,serif;color:var(--gold);border:1px solid var(--line);padding:.35em .72em;white-space:nowrap}
+.audit:hover{background:#c9ad7126}
+sup{font-family:Georgia;font-size:12px;margin-left:.47em}
+button:hover,a:hover,nav [aria-pressed=true]{color:var(--gold)}
+nav [aria-pressed=true]{border-color:var(--gold)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,22vw,424px);align-items:stretch;gap:1.8vw}
+.visual{position:relative;display:grid;aspect-ratio:16/9;box-shadow:0 0 0 1px #c19557,0 12px 42px #0007;background:black}
+.visual>*{grid-area:1/1;min-width:0;min-height:0;object-fit:contain;width:100%;height:100%}
+.visual img{cursor:zoom-in}
+[hidden]{display:none!important}
+#reel{position:absolute;inset:0}
+aside{position:relative}
+aside>div{position:absolute;inset:0;display:flex;flex-direction:column}
+aside h2{color:var(--gold);font:clamp(27px,2vw,38px) var(--script);padding:0 0 .35em;border-bottom:1px solid var(--line)}
+#list{overflow-y:auto;scrollbar-width:thin;flex:1;scrollbar-color:#b9965b4a transparent;scroll-padding-bottom:6px}
+.row{display:flex;width:100%;text-align:left;gap:.74em;align-items:center;padding:.7em .6em;border-bottom:1px solid #ae9b692a;min-height:3.3em}
+.row img{width:4.3em;height:2.7em;object-fit:cover;border:1px solid var(--line)}
+.row small{color:var(--mist);font-size:.8em;white-space:nowrap}
+.row.active{box-shadow:inset 3px 0 var(--gold);background:linear-gradient(100deg,#c9953528,transparent);color:var(--gold)}
+time{font:15px Georgia;color:var(--jade);min-width:3em}
+.row span{flex:1}
+.row i{opacity:.58;font:13px Georgia;letter-spacing:1px}
+.legend{display:flex;align-items:center;gap:15px;padding:.75em 0;border-bottom:1px solid var(--line);margin-bottom:1em}
+#title{font:clamp(26px,2.1vw,44px)/1.3 var(--script);color:var(--gold);margin-right:auto}
+.cluster{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
+.cluster button,.cluster a{font:17px/1.65 Title,Song,serif;color:var(--gold);border:1px solid var(--line);padding:.2em .8em;background:#0714159e}
+.cluster button[aria-pressed=true],.cluster button:hover,.cluster a:hover{background:#65481b80;border-color:#c59c53}
+.cluster .strong{color:var(--paper);background:linear-gradient(#a63c25,#7c1d18);border:1px solid #cc925f}
+#settings{color:var(--mist);font-size:14px;margin-bottom:1.1em}
+#settings button{font-size:15px}
+#settings button[aria-pressed=true]{background:#832c20}
+#settings button::before{content:'◇　'}
+#settings button[aria-pressed=true]::before{content:'◆　'}
+.line{display:grid;grid-template-columns:1fr minmax(220px,33%);gap:2em;margin-bottom:1em}
+#note{font-size:clamp(16px,1.1vw,20px)}
+#extra{color:var(--jade);margin-top:.35em}
+#stats{color:var(--mist);text-align:right;font-size:14px}
+#report{font:15px/1.9 Song,serif;margin:0 0 1em;white-space:pre-line;color:var(--mist)}
+dialog{padding:0;border:0;background:#060d0e;max-width:100vw;max-height:100vh;overflow:hidden;cursor:zoom-out}
+dialog::backdrop{background:#040908ef}
+dialog img{display:block;max-width:100vw;max-height:100vh}
+footer{color:#a8b6b1;font-size:13px;margin-top:1.15em;padding-top:1.1em;border-top:1px solid var(--line)}
+footer b{color:var(--gold);font-weight:400}
+@media(min-width:1820px){body{font-size:18px}}
+@media(max-width:1000px){
+  .stage,.line{grid-template-columns:1fr;gap:10px}
+  aside{order:2;margin-top:.4em;height:282px}
+  .meta{display:none}
+  .legend{flex-wrap:wrap;gap:8px}
+  #stats{text-align:left}
+  .cluster a,.cluster button{font-size:15px}
+  nav{margin:1em 0}
+  .row{min-height:2.4em}
+}
+@media(max-width:550px){header img{display:none}header{gap:9px}.eyebrow{font-size:10px}.cluster{gap:4px}.row{padding:.49em}.row img{width:3.7em;height:2.15em}}
+</style>
+</head>
+<body>
+<main>
+<header><img src="../../assets/icon.png" alt=""><div><h1>烬海悬灯</h1><div class="eyebrow">WICKBOUND SKIES　·　v1.1.0</div></div>
+<div class="stamp"><span>惊</span><span>雷</span><span>奇</span><span>遇</span></div>
+<div class="meta">三幕登阶　·　实机影录<br>御风客　/　提灯使　/　篆阵师</div><a class="audit" href="review.html">同卷对照　→</a></header>
+<nav aria-label="影录分类"></nav>
+<div class="stage">
+<section>
+<div class="visual">
+<video id="reel" preload="auto" playsinline controls poster="ultimates/surge-0.jpg"></video>
+<img id="picture" hidden alt="" tabindex="0" role="button" aria-label="放大原图">
+</div>
+<div class="legend">
+<h2 id="title" aria-live="polite"></h2>
+<div class="cluster">
+<button id="prev" aria-label="上一幅">←</button><button id="next" aria-label="下一幅">→</button>
+<button id="pair" hidden></button><button id="answer" hidden></button><button id="where" hidden>桌面版</button>
+<a id="short" href="../../media/v1.1/WickboundSkies-Highlights.mp4" target="_blank" rel="noopener" hidden>三十秒速览</a>
+<button id="watch" class="strong" hidden>看这一招</button><a id="open" href="#" target="_blank" rel="noopener">打开影片</a>
+</div></div>
+<div class="line"><div><p id="note"></p><p id="extra"></p></div><div id="stats"></div></div>
+<div id="settings" class="cluster" hidden>
+<button id="fast" aria-pressed="false">快速演出</button><button id="calm" aria-pressed="false">减弱动态</button>
+<span>切换实机定格与时长。影片保留原速。</span></div>
+<details id="numbers" hidden><summary>查看本招的出牌预报</summary><div id="report"></div></details>
+</section>
+<aside><div><h2 id="group"></h2><div id="list"></div></div></aside>
+</div>
+<footer><b>← / →</b>　切换章节或画面　　<b>单击图片</b>　放大细看　　<b>Esc</b>　收起大图　　游戏内可从营地的万象图鉴进入演武台，逐步重放四十三段战录。影录含三幕首领剧透。</footer>
+</main>
+<dialog aria-label="实机原图"><img alt=""></dialog>
+<script>
+const data=__GALLERY__
+const get=s=>document.getElementById(s),nav=document.querySelector('nav'),reel=get('reel'),picture=get('picture'),list=get('list'),dialog=document.querySelector('dialog')
+const groups=['短片',...new Set(data.entries.map(z=>z.type))]
+let speed=false,calm=false
+let current=0,view=0,items=[],paired=false,native=false,answer=-1
+const two=n=>String(n).padStart(2,'0'),clock=t=>two(Math.floor(t/60))+':'+two(Math.floor(t%60))
+const show=(id,on)=>{get(id).hidden=!on}
+const flag=(id,on)=>get(id).setAttribute('aria-pressed',String(on))
+const notes=(id,text)=>{get(id).textContent=text||''}
+function highlight(){
+ const buttons=Array.from(list.children),row=buttons[current]
+ for(const [i,b] of buttons.entries()){
+   b.classList.toggle('active',i===current)
+   b.setAttribute('aria-current',i===current?'true':'false')
+ }
+ if(row){
+   const item=row.getBoundingClientRect(),box=list.getBoundingClientRect()
+   if(item.top<box.top||item.bottom>box.bottom)list.scrollTop+=item.top-box.top-list.clientHeight*.25
+ }
+ get('prev').disabled=current===0
+ get('next').disabled=current===items.length-1
+}
+function update(){
+ const a=items[current],film=view===0
+ highlight()
+ show('short',film&&data.chapters.length>4);show('reel',film);show('picture',!film);show('watch',!film&&a.watch>=0);show('where',!film&&a.native);show('pair',!film&&a.before)
+ const outcome=a.answers?.[answer]
+ const sample=a.modes?.[Number(speed)+2*Number(calm)]??a
+ show('settings',!!a.modes)
+ flag('fast',speed);flag('calm',calm)
+ show('answer',!film&&a.answers)
+ flag('where',native&&a.native)
+ flag('pair',a.answers?answer===0:paired);flag('answer',answer===1)
+ notes('pair',a.answers?(answer===0?'回看初遇':a.answers[0].choice):paired?a.final:a.pair)
+ notes('answer',a.answers&&(answer===1?'回看初遇':a.answers[1].choice))
+ notes('where',native?'看浏览器版':'看桌面版')
+ get('numbers').open=false;show('numbers',!film&&a.preview)
+ const path=film?data.movie:(native&&a.native?'native/':'')+(outcome?.path??(paired?a.before:sample.file))
+ get('open').href=path;notes('open',film?'打开影片':'原图')
+ if(film){
+   notes('title',a.name)
+   notes('note','从预报到命中，画面与声音均来自实际出牌。可点选右侧章节，也可直接播放整段。')
+   notes('extra','');notes('stats','1920 × 1080　·　30 FPS　·　'+clock(data.duration)+'　·　游戏原声')
+ }else{
+   reel.pause()
+   if(picture.getAttribute('src')!==path){
+     picture.style.visibility='hidden'
+     picture.onload=picture.onerror=()=>{if(picture.complete)picture.style.visibility='visible'}
+     picture.src=path
+   }
+   picture.alt=a.title
+   notes('title',a.title);notes('note',outcome?.ending??a.note)
+   notes('extra',outcome?outcome.price+'　→　'+outcome.gift:a.upgrade?'淬炼后　'+a.upgrade:'')
+   notes('report',a.preview?.replace(/(\d)实扣/,'$1　实扣'))
+   notes('stats',[a.native&&native?'Windows 桌面':a.file.startsWith('migration/native')?'Windows 桌面':'浏览器',a.scene,a.role,a.turn?'第 '+a.turn+' 回合':'',sample.duration?sample.duration+' ms':'',sample.pause?'顿帧 '+sample.pause+' ms':'',a.seed?'种子 '+a.seed:''].filter(Boolean).join(' · '))
+ }
+}
+function select(i,run=true){
+ current=Math.max(0,Math.min(items.length-1,i));paired=false;answer=-1;update()
+ if(!view&&(run||reel.currentTime>0)){
+   reel.currentTime=items[current].start+.004
+   if(run)reel.play().catch(()=>{})
+ }
+}
+function group(i,start=0,run=false){
+ view=i
+ const type=groups[i]
+ nav.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)))
+ items=i===0?data.chapters:data.entries.filter(z=>z.type===type)
+ notes('group',i===0?'影片章节':type+'　·　'+items.length)
+ list.innerHTML=''
+ for(const [n,a] of items.entries()){
+  const b=document.createElement('button')
+  b.className='row'
+  if(!i)b.innerHTML='<time>'+clock(a.start)+'</time><span>'+a.name+'</span><i>▷</i>'
+  else b.innerHTML=(a.art?'<img alt="" src="../../assets/'+a.art+'.webp">':'<img alt="" src="'+a.file+'">')+'<span>'+a.title+'</span><small>'+(a.school||a.scene||'')+'</small>'
+  b.onclick=()=>select(n)
+  list.append(b)
+ }
+ list.scrollTop=0
+ select(start,run)
+}
+groups.forEach((k,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=k+'<sup>'+(i===0?data.chapters.length:data.entries.filter(z=>z.type===k).length)+'</sup>'
+ b.onclick=()=>group(i)
+ nav.append(b)
+})
+reel.src=data.movie
+get('pair').onclick=()=>{
+ if(items[current].answers)answer=answer===0?-1:0
+ else paired=!paired
+ update()
+}
+get('answer').onclick=()=>{answer=answer===1?-1:1;update()}
+get('fast').onclick=()=>{speed=!speed;update()}
+get('calm').onclick=()=>{calm=!calm;update()}
+get('where').onclick=()=>{native=!native;update()}
+get('watch').onclick=()=>group(0,items[current].watch,true)
+get('prev').onclick=()=>select(current-1)
+get('next').onclick=()=>select(current+1)
+reel.ontimeupdate=()=>{
+ if(view!==0)return
+ const i=data.chapters.findLastIndex(z=>z.start<=reel.currentTime+.001)
+ if(i>=0&&i!==current){current=i;update()}
+}
+picture.onclick=()=>{const img=dialog.querySelector('img');img.src=picture.src;img.alt=picture.alt;dialog.showModal()}
+picture.onkeydown=e=>{if(e.key==='Enter')picture.click()}
+dialog.onclick=()=>dialog.close()
+window.addEventListener('keydown',e=>{
+ if(dialog.open||e.target===reel||e.altKey||e.ctrlKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(current+(e.key==='ArrowLeft'?-1:1))}
+})
+group(0)
+</script>
+</body>
+</html>

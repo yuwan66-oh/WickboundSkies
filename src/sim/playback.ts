@@ -2,18 +2,20 @@ import {newSave,begin} from './run'
 import {label} from './catalog'
 import {mapOf,chapters} from './atlas'
 import {perform,replay} from './replay'
-import {parseShare,RULESET,share} from './charter'
+import {parseShare,rulesOf,share} from './charter'
 import {validActions,decode} from './save'
 import type {Entry,Command,Save,Run,Settings} from './model'
+import {choices} from './tales'
 import {STEP} from './cards'
 
 export type Recording={entry:Entry;actions:Command[]}
 const names:Record<string,string>={end:'结束回合',surge:'极盛狂潮',heal:'温茶回春',open:'打开宝箱',
- leave:'离开',draw:'赌暗匣',swap:'交换遗物',bank:'落袋',skip:'不取牌',redraw:'重抽'}
+ leave:'离开',draw:'启暗匣',swap:'交换遗物',bank:'落袋',skip:'不取牌',redraw:'重抽'}
 export function describeAction(r:Run,[op,i=-1,p=-1,f=0]:Command){
  switch(op){
+ case 'tale':return choices(r)[i].title+' · '+choices(r)[i].reward
  case 'visit':return '前往 '+mapOf(r)[i].name
- case 'cross':return i?'封押入下幕':'落袋入下幕'
+ case 'cross':return i?'携金入下幕':'落袋入下幕'
  case 'take':return '取 '+label(r.options[i])
  case 'play':return (i===STEP?'踏步':label(r.battle!.hand[i]))+(f?' · 完美':'')+'　'+(p%7+1)+' 列 '+(Math.floor(p/7)+1)+' 行'
  case 'upgrade':case 'thin':return (op==='upgrade'?'淬炼 ':'遗忘 ')+label(r.deck[i])
@@ -22,14 +24,14 @@ export function describeAction(r:Run,[op,i=-1,p=-1,f=0]:Command){
  }
 }
 export function exportReel(rec:Recording){
- return JSON.stringify({game:'WickboundSkies',rules:RULESET,code:share(rec.entry),actions:rec.actions})
+ return JSON.stringify({game:'WickboundSkies',rules:rulesOf(rec.entry),code:share(rec.entry),actions:rec.actions})
 }
 export function importReel(raw:string):Recording|undefined{
  try{
    const z=JSON.parse(raw)
-   if(z.game!=='WickboundSkies'||z.rules!==RULESET||!validActions(z.actions))return
+   if(z.game!=='WickboundSkies'||!Array.isArray(z.actions))return
    const e=parseShare(z.code)
-   if(e)return {entry:e,actions:z.actions}
+   if(e&&z.rules===rulesOf(e)&&validActions(z.actions,e))return {entry:e,actions:z.actions}
  }catch{return}
 }
 /** Validate the public backup at the file boundary. Run histories and current
@@ -63,7 +65,7 @@ export class Reel{
  view:Save
  index=0
  constructor(rec:Recording,t:Settings=newSave().settings){
-    if(!validActions(rec.actions))throw Error('无效战录')
+    if(!validActions(rec.actions,rec.entry))throw Error('无效战录')
     this.rec=rec
     const s=this.view=newSave()
     s.settings={...t}

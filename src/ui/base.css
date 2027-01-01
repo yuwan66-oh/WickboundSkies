@@ -1,7 +1,7 @@
 @font-face{font-family:Brush;src:url(/fonts/brush.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Song;src:url(/fonts/song.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Title;src:url(/fonts/title.woff2) format('woff2');font-display:swap}
-:root{--gold:#f7ce82;--gold2:#ffd991;--cream:#fff0cc;--ink:#101b1d;--green:#80f4d6;--ruby:#fb9371;--mono:Georgia,serif;--text:Song,'Microsoft YaHei',sans-serif;--display:Brush,STKaiti,serif;color:var(--cream);font:22px var(--text);background:#070f10;user-select:none}
+:root{--gold:#f7ce82;--gold2:#ffd991;--cream:#fff0cc;--ink:#101b1d;--green:#80f4d6;--ruby:#fb9371;--mono:Georgia,serif;--text:Song,'Microsoft YaHei',sans-serif;--display:Brush,Song,STKaiti,serif;color:var(--cream);font:22px var(--text);background:#070f10;user-select:none}
 *{box-sizing:border-box;scrollbar-color:#c79652 #121c1d;scrollbar-width:thin;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #frame{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;isolation:isolate;touch-action:none;background:#101b1d url(/art/sword.webp) center/cover}
