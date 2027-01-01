@@ -6,7 +6,10 @@ import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {execFileSync} from 'node:child_process'
 import sharp from 'sharp'
-const release='releases/v1.1/',root='reports/v1.1/'
+const version=JSON.parse(readFileSync('package.json','utf8')).version
+assert.match(version,/^1\.[12]\.0$/)
+const series='v'+version.slice(0,3)
+const release='releases/'+series+'/',root='reports/'+series+'/'
 mkdirSync(root,{recursive:true})
 const web=release+'WickboundSkies-Web/',desktop=release+'WickboundSkies-win32-x64/'
 const asar=desktop+'resources/app.asar'
@@ -48,7 +51,7 @@ const embedded=listPackage(asar).map(x=>x.replaceAll('\\','/').replace(/^\//,'')
 const files=embedded.filter(x=>!embedded.some(y=>y.startsWith(x+'/')))
 assert.deepEqual(files,['package.json',...paths].sort())
 const pkg=JSON.parse(extractFile(asar,'package.json').toString('utf8'))
-assert.equal(pkg.version,'1.1.0')
+assert.equal(pkg.version,version)
 const match=(a,b)=>assert.equal(hash(readFileSync(a)),hash(readFileSync(b)),a)
 const webFiles=ls(web.slice(0,-1)).map(x=>x.slice(web.length))
 assert.deepEqual(webFiles.sort(),[...ls('dist'),'serve.mjs','Play-Web.cmd','开始游戏.txt','THIRD_PARTY_LICENSES.md'].sort())
@@ -84,13 +87,21 @@ for(const entry of [...ls(desktop.slice(0,-1)),...ls(web.slice(0,-1))]){
 match(desktop+'先读我-游玩说明.txt','docs/先读我-游玩说明.txt')
 for(const p of [desktop+'先读我-游玩说明.txt',desktop+'开始游戏.txt']){
  const t=readFileSync(p,'utf8')
- assert.ok(t.startsWith('\uFEFF')&&!/([^\r])\n/.test(t)&&t.includes('v1.1.0'))
+ assert.ok(t.startsWith('\uFEFF')&&!/([^\r])\n/.test(t)&&t.includes('v'+version))
 }
 const clips=assets.filter(e=>e.path.startsWith('assets/replays/thunder/'))
 assert.equal(clips.length,43)
 assert.equal(new Set(clips.map(t=>t.sha256)).size,43)
 assert.equal(assets.filter(e=>e.path.startsWith('assets/art/tale-')).length,8)
 assert.equal(assets.filter(e=>e.path.startsWith('assets/art/surge-')).length,3)
+if(version==='1.2.0'){
+ const names=['wen-zhong','yu-jie','gui-xu','chen-zhong']
+ for(const name of names){
+   const f=assets.find(v=>v.path==='assets/art/'+name+'.webp')
+   assert.ok(f?.alpha&&f.w===1586&&f.h===992,name)
+   if(process.argv.includes('--masters'))assert.ok(originals.some(v=>v.path==='source-art/reforge/'+name+'.png'))
+ }
+}
 const exe=desktop+'WickboundSkies.exe'
 const info={passed:true,pkg,sourceCount:originals.length,assetCount:assets.length,families,webFiles:webFiles.length,embedded:files.length,asarBytes:statSync(asar).size,asar:hash(readFileSync(asar)),exe:hash(readFileSync(exe)),exeBytes:statSync(exe).size,assets,originals}
 writeFileSync(root+'assets.json',JSON.stringify(info,null,2))

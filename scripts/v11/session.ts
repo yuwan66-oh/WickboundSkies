@@ -4,18 +4,19 @@ import {createHash} from 'node:crypto'
 import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,realpathSync,rmSync} from 'node:fs'
 import {resolve,sep,dirname} from 'node:path'
 import {strict as assert} from 'node:assert'
-import {report,pathExe,observe,shots} from '../lab'
+import {report,pathExe,observe,shots,version} from '../lab'
 import {ready} from '../v1/ui'
 import {slotKey,SLOT_KEY,encode,decode,type Save} from '../../src/sim'
 
 export const native=process.argv.includes('--native'),platform=native?'native':'web'
-export const work=resolve('.tmp/v11')
+const series=version.replace('.','')
+export const work=resolve('.tmp',series)
 mkdirSync(work,{recursive:true})
 export const tmp=(prefix:string)=>mkdtempSync(resolve(work,prefix+'-'))
 export function discard(dir:string){
  const a=realpathSync(dir),root=realpathSync(work)
  assert.equal(dirname(a),root)
- assert.ok(a.startsWith(realpathSync('.')+sep+'.tmp'+sep+'v11'+sep))
+ assert.ok(a.startsWith(realpathSync('.')+sep+'.tmp'+sep+series+sep))
  rmSync(a,{recursive:true,force:false,maxRetries:5,retryDelay:220})
 }
 export async function launch(width=1600,height=900,scale=1,exe=pathExe,extras:string[]=[],user?:string){

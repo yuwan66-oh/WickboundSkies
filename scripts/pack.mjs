@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'))
 const electronVersion=pkg.devDependencies.electron
-const temp=join(root,'.tmp','v11')
+const temp=join(root,'.tmp','v'+pkg.version.split('.').slice(0,2).join(''))
 await mkdir(temp,{recursive:true})
 if(await realpath(temp)!==temp)throw Error('临时目录与预期不符。')
 const dir=await mkdtemp(join(temp,'stage-'))

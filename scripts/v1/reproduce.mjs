@@ -12,11 +12,12 @@ import {extractFile} from '@electron/asar'
 import {createHash} from 'node:crypto'
 const hash=buf=>createHash('sha256').update(buf).digest('hex')
 const version=JSON.parse(readFileSync('package.json','utf8')).version
-check.equal(version,'1.1.0')
-const report='reports/v1.1/rebuild.json'
+check.match(version,/^1\.[12]\.0$/)
+const series='v'+version.slice(0,3)
+const report='reports/'+series+'/rebuild.json'
 const seal=!existsSync(report)||process.argv.includes('--snapshot')
-const asar='releases/v1.1/WickboundSkies-win32-x64/resources/app.asar'
-const front='releases/v1.1/WickboundSkies-Web/dist/'
+const asar='releases/'+series+'/WickboundSkies-win32-x64/resources/app.asar'
+const front='releases/'+series+'/WickboundSkies-Web/dist/'
 const files=(dir)=>readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>relative(dir,resolve(f.parentPath,f.name)).replaceAll('\\','/')).sort()
 const inventory=files('dist')
 const master=files('assets')
@@ -55,7 +56,7 @@ const summary={version,vite:viteVersion,node:process.version,passed:true,lock:ha
 if(seal){
  if(existsSync(report)){
     const data=readFileSync(report),old=JSON.parse(data)
-    const prior='reports/v1.1/rebuild-'+old.asar+'.json'
+    const prior='reports/'+series+'/rebuild-'+old.asar+'.json'
     check.match(old.asar,/^[a-f0-9]{64}$/)
     if(!existsSync(prior))writeFileSync(prior,data,{flag:'wx'})
     else check.equal(hash(data),hash(readFileSync(prior)))

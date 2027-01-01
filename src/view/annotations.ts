@@ -11,13 +11,66 @@ export function crowdAtHorizon(b:Battle){
  return b.units.some(u=>u.hp>0&&iso(u.pos).y-paintedHeight(u,b.role)<133&&Math.abs(iso(u.pos).x-800)<=285)
 }
 
-type Box={x:number;y:number;w:number;h:number}
+export type Box={x:number;y:number;w:number;h:number}
 export const overlaps=(a:Box,b:Box,gap=0)=>Math.abs(b.x-a.x)*2<a.w+b.w+gap*2&&Math.abs(b.y-a.y)*2<a.h+b.h+gap*2
+
+// Minkowski-expand each occupied rectangle by half the bar. The nearest
+// free centre is on the requested row or on a horizontal obstacle edge.
+// Sweep the blocked intervals in that row instead of jumping by a whole
+// cell or using a fixed grid search in a crowded corner.
+function placeLabel(home:Box,taken:Box[],ground:Box[],faces:Box[]){
+ const {x,y,w,h}=home
+ const left=296+w/2,right=1253-w/2,top=4+h/2,bottom=592-h/2
+ const ideal={x:Math.max(left,Math.min(right,x)),y:Math.max(top,Math.min(bottom,y)),w,h}
+ if(!taken.some(o=>overlaps(o,ideal,3))&&!ground.some(o=>overlaps(o,ideal,2))&&!faces.some(o=>overlaps(o,ideal)))return ideal
+ type Band={l:number;r:number;t:number;b:number;face:boolean}
+ const bands:Band[]=[]
+ const candidates=new Set([ideal.y,top,bottom])
+ const add=(o:Box,margin:number,face:boolean)=>{
+   const rx=(w+o.w)/2+margin,ry=(h+o.h)/2+margin
+   const l=o.x-rx,r=o.x+rx,t=o.y-ry,b=o.y+ry
+   if(l>=right||r<=left||t>=bottom||b<=top)return
+   bands.push({l,r,t,b,face})
+   if(t>=top)candidates.add(t)
+   if(b<=bottom)candidates.add(b)
+ }
+ for(const o of taken)add(o,3,false)
+ for(const o of ground)add(o,2,false)
+ for(const o of faces)add(o,1,true)
+ bands.sort((a,b)=>a.l-b.l)
+ const rows=[...candidates].sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))
+ let best=Infinity,chosen=ideal
+ // Preserve faces by default. If the only clearance is across the
+ // entire board, a spot close to the owner can be less ambiguous.
+ for(const penalty of [0,170]){
+   if(best<=penalty)break
+   for(const v of rows){
+     const dy=Math.abs(v-y)
+     if(dy+penalty>=best)break
+     const loss=dy*(v>y?1.38:1)
+     const offer=(lo:number,hi:number)=>{
+       if(lo>hi)return
+       const u=Math.min(hi,Math.max(lo,x))
+       const cost=Math.hypot((u-x)*1.1,loss)+penalty
+       if(cost<best){best=cost;chosen={x:u,y:v,w,h}}
+     }
+     let lo=left
+     for(const z of bands){
+       if(v<=z.t||v>=z.b||z.r<=lo||penalty&&z.face)continue
+       if(z.l>=lo)offer(lo,z.l)
+       lo=z.r
+       if(lo>right)break
+     }
+     offer(lo,right)
+   }
+ }
+ return chosen
+}
 
 /** Use screen space rather than depth order for nameplate collisions. A
  * displaced bar stays attached to its unit with a short line. Run only when
  * the battle changes, never in the animation loop. */
-export function nameplates(b:Battle,scale:number,red:Box[]){
+export function nameplates(b:Battle,scale:number,ground:Box[]){
  const taken:Box[]=[{x:258,y:50,w:516,h:100},{x:1333,y:42,w:534,h:84},{x:1432,y:355,w:352,h:542}]
  if(!crowdAtHorizon(b))taken.push({x:800,y:43,w:386,h:66})
  const result=new Map<number,{x:number;y:number;info:string;rect:Box;dx:number;dy:number}>()
@@ -32,35 +85,9 @@ export function nameplates(b:Battle,scale:number,red:Box[]){
    const y0=anchor.y-paintedHeight(u,b.role)-8-lift,x0=anchor.x
    const w=Math.max(isBoss(u)?118:78,info.replaceAll(' ','').length*14+4*info.split(' ').length)*scale
    const h=(info?46:24)*scale
-   let best=Infinity
-   for(const dy of [0,-13,-26,-40,-54,-72,-94,14,31]){
-    for(const dx of [0,-19,19,-38,38,-57,57,-78,78,-102,102,-129,129]){
-      const loss=Math.abs(dx)*1.25+Math.abs(dy)*(dy>0?3.1:1)
-      if(loss>=best)continue
-      const rect={x:x0+dx,y:Math.max(4+h*.5,y0+dy),w,h}
-      const cost=loss+Number(taken.some(q=>overlaps(rect,q,3)))*5000+Number(faces.some(q=>overlaps(rect,q)))*160+Number(red.some(q=>overlaps(rect,q)))*52
-      if(cost<best){
-       best=cost
-       result.set(u.id,{x:rect.x,y:rect.y+lift,info,rect,dx,dy:rect.y-y0})
-      }
-    }
-    if(best===0)break
-   }
-   // In a corner three units can share the same top edge. Use a second
-   // line of labels or the next gap in the row, whichever is closer.
-   if(best>=5000){
-     for(let shift=-256;shift<=256;shift+=8)for(let step=-104;step<=152;step+=8){
-       const rect={x:x0+shift,y:Math.max(4+h*.5,y0+step),w,h}
-       const loss=Math.abs(shift)*1.18+Math.abs(step)*(step>0?1.55:1)
-       if(loss>=best||taken.some(q=>overlaps(rect,q,3)))continue
-       const cost=loss+Number(faces.some(q=>overlaps(rect,q)))*185+Number(red.some(q=>overlaps(rect,q)))*52
-       if(cost<best){
-         best=cost
-         result.set(u.id,{x:rect.x,y:rect.y+lift,info,rect,dx:shift,dy:rect.y-y0})
-       }
-     }
-   }
-   taken.push(result.get(u.id)!.rect)
+   const rect=placeLabel({x:x0,y:y0,w,h},taken,ground,faces)
+   result.set(u.id,{x:rect.x,y:rect.y+lift,info,rect,dx:rect.x-x0,dy:rect.y-y0})
+   taken.push(rect)
  }
  return result
 }

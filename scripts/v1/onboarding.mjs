@@ -8,20 +8,21 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {performance} from 'node:perf_hooks'
 import {strict as assert} from 'node:assert'
-import {observe,report,pathExe,click,info,shots,state} from '../lab.ts'
+import {observe,report,pathExe,click,info,shots,state,version} from '../lab.ts'
 import {tmp,discard} from '../v11/session.ts'
 import {ready,sync,journey,resume} from './ui.ts'
 import {encode,classes,label,legal,hero} from '../../src/sim/index.ts'
 const native=process.argv.includes('--native'),side=native?'native':'web'
 const root=report+'/'+side+'-onboarding.json'
-const artifact=native?resolve(pathExe,'../resources/app.asar'):'releases/v1.1/WickboundSkies-Web/dist/index.html'
+const outDir='releases/'+version+'/WickboundSkies-Web/dist'
+const artifact=native?resolve(pathExe,'../resources/app.asar'):outDir+'/index.html'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const result={passed:false,side,fingerprint:sha(readFileSync(artifact)),rows:[]}
 const folder=shots+'/first'
 mkdirSync(folder,{recursive:true})
 const slider={volume:72,music:31,sfx:65,ambience:17}
 const titles=['逐风斩','倾油','落篆']
-const server=native?undefined:await preview({build:{outDir:'releases/v1.1/WickboundSkies-Web/dist'},preview:{host:'127.0.0.1',port:4281}})
+const server=native?undefined:await preview({build:{outDir},preview:{host:'127.0.0.1',port:4281}})
 try{
  for(const role of [0,1,2]){
    const path=tmp('onboarding')

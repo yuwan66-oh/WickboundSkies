@@ -4,14 +4,23 @@ import fragment from './light.frag?raw'
 import {prior,type Prior} from './director'
 import {Spectacle} from './spectacle'
 import {strokes} from './strokes'
-import { axes,vaneLine,rainIndex,Y,X,windArrow,isBoss,bells,exposed, activeWarnings, at, burnedRings, cells, ALTAR, def, hero, incoming, iso, ISO, legal, nextRing, ring, STEP, warded, type Battle, type Fx, type Unit } from '../sim'
+import {captions} from './notation'
+import {inscriptions,type Inscription} from './inscriptions'
+import {Terrace} from './terrace'
+import {courts,court,survey} from './field'
+import {contour,edgeLight,groundLight,plaque,talisman,weight} from './footing'
+import {
+  axes,vaneLine,isBoss,bells,activeWarnings,at,ALTAR,hero,iso,warded,
+  type Battle,type Fx,type Unit
+} from '../sim'
 const color={ice:0x93ebff,gold:0xffd87b,jade:0x77ffe0,fire:0xff8930}
 const point=(p:number)=>iso(p)
-const props=['tile','brazier','fire','oil','cloud','halo']
+const props=['fire','cloud','halo']
+const devices=['lantern','kiln','vane']
 const actors=['hero0','hero1','fox','bow','guard','mage','wolf','king','keg','umbrella','hook','hero2','scribe-attack','eel','drummer','heron','sentinel','moth','wyrm','regent','bell','dragon']
 import {artId,paintedHeight,stature as size,nameplates} from './annotations'
-type Actor={dx:number;dy:number;node:Container;body:Sprite;u:Unit;from:number;hp:Container;hit:boolean;attack:boolean}
-type Current={node:Sprite;x:number;y:number;h:number;p:number}
+type Actor={dx:number;dy:number;node:Container;body:Sprite;rim:Sprite;shadow:Container;leader?:Graphics;tag?:Graphics;side:string;u:Unit;from:number;hp:Container;hit:boolean;attack:boolean}
+type Current={node:Sprite;h:number;phase:number;tilt:number;alpha:number}
 type Motion={item:Container;birth:number;duration:number;step:(a:number)=>void}
 function sparkTexture(){
   const canvas=document.createElement('canvas')
@@ -37,44 +46,36 @@ function ink(parent:Container,x:number,y:number,str:string,px:number,c='#fff5db'
   o.anchor.set(.5)
   return o
 }
-function diamond(g:Graphics,p:number,fill:number,a:number,stroke=fill,w=2,r=.96){
-  const {x,y}=point(p),hw=ISO.w*.5*r,hh=ISO.h*.5*r
-  g.poly([x,y-hh,x+hw,y,x,y+hh,x-hw,y],true).fill({color:fill,alpha:a})
-  if(w)g.stroke({color:stroke,width:w,alpha:.97,join:'round'})
-}
 function arrow(g:Graphics,a:number,z:number,c:number,dashed=false){
   const {x,y}=point(a),{x:tx,y:ty}=point(z)
   const len=Math.hypot(tx-x,ty-y)
   if(len<2)return
   const dx=(tx-x)/len,dy=(ty-y)/len
   const endX=tx-dx*9,endY=ty-dy*9
-  for(const [width,col] of [[8,0x332219],[4,c]]){
+  for(const [width,col] of [[5.6,0x31201c],[2.66,c]]){
     if(dashed){
       for(let i=8;i<len-16;i+=16)g.moveTo(x+i*dx,y+i*dy).lineTo(x+(i+9)*dx,y+(i+9)*dy)
     }else g.moveTo(x,y).lineTo(endX,endY)
     g.stroke({color:col,width,cap:'round'})
   }
-  g.poly([endX,endY,endX-21*dx-10*dy,endY-21*dy+10*dx,endX-21*dx+10*dy,endY-21*dy-10*dx]).fill(c).stroke({color:0x4b350f,width:1.5})
+  g.poly([endX,endY,endX-17*dx-7.5*dy,endY-17*dy+7.5*dx,endX-17*dx+7.5*dy,endY-17*dy-7.5*dx]).fill(c).stroke({color:0x4b350f,width:1.5})
 }
 function clearLayer(layer:Container){
   for(const c of layer.removeChildren())c.destroy({children:true})
 }
 /** High contrast marks occupy the side facets of a tile. Damage numbers keep
  * the middle and the pointer never has to hover to distinguish the elements. */
-function facets(g:Graphics,x:number,y:number,t:Battle['tiles'][number],warn:boolean,edge:boolean){
- const signs=[t.oil,t.fire||edge,t.wet,t.charge||t.trap].flatMap((v,i)=>v?[i]:[])
- const slots=[[-46,-1],[46,-1],[0,-21],[0,21]]
- if(warn){
-    for(const dy of [-21,21]){
-      g.moveTo(x-5,y+dy-4).lineTo(x+5,y+dy+4).moveTo(x+5,y+dy-4).lineTo(x-5,y+dy+4)
-        .stroke({color:0x331215,width:5,cap:'round'})
-      g.moveTo(x-5,y+dy-4).lineTo(x+5,y+dy+4).moveTo(x+5,y+dy-4).lineTo(x-5,y+dy+4)
-        .stroke({color:0xfff2d2,width:2.1,cap:'round'})
+function facet(g:Graphics,mark:Inscription){
+ const {x,y}=mark
+ if(mark.kind==='cross'){
+    for(const [width,color] of [[5,0x331215],[2.1,0xfff2d2]]){
+      g.moveTo(x-5,y-4).lineTo(x+5,y+4).moveTo(x+5,y-4).lineTo(x-5,y+4)
+        .stroke({color,width,cap:'round'})
     }
  }
- for(const [n,type] of signs.entries()){
-    const [dx,dy]=slots[n],a=x+dx,b=y+dy,c=[0xffce7c,0xff8953,0x97eeff,0xfffa9e][type]
-    g.circle(a,b,11).fill({color:0x0b1018,alpha:.98}).stroke({color:c,width:1.2})
+ if(mark.kind==='element'){
+    const a=x,b=y,type=mark.icon,c=[0xffce7c,0xff8953,0x97eeff,0xfffa9e][type]
+    g.circle(a,b,9).fill({color:0x0b1018,alpha:.98}).stroke({color:c,width:1.2})
     if(type===0){
       g.moveTo(a,b-7).quadraticCurveTo(a-11,b+5,a,b+6).quadraticCurveTo(a+11,b+5,a,b-7).fill(c)
       g.circle(a-2,b+2,1.7).fill(0x1b1613)
@@ -89,44 +90,53 @@ function facets(g:Graphics,x:number,y:number,t:Battle['tiles'][number],warn:bool
     }else g.poly([a+1,b-8,a+6,b-8,a+1,b-1,a+6,b-1,a-5,b+9,a-1,b+1,a-6,b+1],true).fill(c)
  }
 }
-function dirArrow(from:number,p:number){
-  if(from===p)return '◎'
-  const a=point(from),q=point(p)
-  const oct=Math.round(Math.atan2(q.y-a.y,q.x-a.x)*4/Math.PI)
-  return ['→','↘','↓','↙','←','↖','↑','↗'][(oct+8)%8]
-}
 export class Stage {
   app=new Application()
   // A cast often leaves every warning and most HP labels untouched.
   // Keep matching Pixi text nodes (and their raster textures) for the
   // next state only, so a long endless run cannot grow this cache.
   private labels=new Map<string,Text[]>()
-  private warningBack=new GraphicsContext().roundRect(-32,-12,64,24,7)
-    .fill({color:0x85090c,alpha:.97}).stroke({color:0xffbb8d,width:.8})
+  private warningBack=[plaque(58,false),plaque(72,false),plaque(58,true),plaque(72,true)]
   private plateBack=[76,116].map(width=>new GraphicsContext().roundRect(-width/2,-8,width,21,5)
     .fill({color:0x130f0f,alpha:.94}).stroke({color:0xe7bc78,width:1,alpha:.84}))
+  private selectedBack=[76,116].map(w=>{
+    const rim=new GraphicsContext().roundRect(-w/2,-8,w,21,5)
+      .fill(0x372216).stroke({color:0xffedaa,width:2.1})
+    for(const s of [-1,1]){
+      const x=(w/2-5)*s
+      rim.poly([x-2.5,0,x,-3.8,x+2.5,0,x,3.8],true).fill(0xffe68a)
+    }
+    return rim
+  })
   tex:Record<string,Texture>={}
   backdrop=new Container()
   floor=new Container()
   terrain=new Container()
+  private flames=new Container()
+  private sparks=new Container()
+  private ignited=0
+  private scattered=0
   danger=new Container()
   units=new Container()
   markers=new Container()
-  target=new Graphics()
+  private links=new Container()
+  private numbers=new Container()
   path=new Graphics()
   fx=new Container()
   shadows=new Container()
   nameplates=new Container()
   altar?:Sprite
-  marks:{item:Container;dx:number}[]=[]
-  private slabs:{p:number;body:Sprite;layer:number;tone:number}[]=[]
+  marks:{item:Container;dx:number;dy:number;x:number;y:number}[]=[]
+  private terrace!:Terrace
+  private banks:Sprite[]=[]
+  private seals:{node:Sprite;base:number;pos:number}[]=[]
+  private tone=0
   private fronts:Sprite[]=[]
   private streaks:Sprite[]=[]
-  private rigs:{node:Sprite;gem:Sprite;x:number;y:number;p:number;hot:boolean}[]=[]
+  private rigs:{node:Sprite;rim:Sprite;gem:Sprite;x:number;y:number;p:number;hot:boolean}[]=[]
   private spectacle!:Spectacle
   private prior?:Prior
   private applied?:Fx[]
-  private held=false
   private glowAt=-1000
   private glowPower=0
   private burstAt=-1000
@@ -136,16 +146,11 @@ export class Stage {
   pointer={x:0,y:0}
   private drift=0
   private rise=0
-  lamps:Sprite[]=[]
   actors:Actor[]=[]
   fire:Current[]=[]
-  oil:Sprite[]=[]
-  currents:number[]=[]
-  bolts=new Graphics()
   warning=new Graphics()
   motions:Motion[]=[]
   active?:Battle
-  current=0
   time=0
   patterns=false
   reading=1
@@ -163,13 +168,14 @@ export class Stage {
   async init(root:HTMLElement){
     await this.app.init({width:1600,height:900,resolution:1,preference:'webgl',preferWebGLVersion:2,background:0x111b1d,antialias:true,autoStart:false,autoDensity:true,hello:false,powerPreference:'high-performance'})
     const canvas=this.app.canvas
-    canvas.setAttribute('aria-label','七乘七悬空棋盘')
+    canvas.setAttribute('aria-label','七乘七战场 · 按住 Alt 透视地面')
     root.appendChild(canvas)
     const gl=canvas.getContext('webgl2')
     if(!gl)throw new Error('本机无法启动 WebGL2')
     canvas.dataset.api=gl.getParameter(gl.VERSION)
     const list:Record<string,string>={normal:'art/cloudsea',boss:'art/eclipse',elite:'art/jade-storm',trial:'art/kiln',rain:'art/rain',rainKing:'art/rain-king',abyss:'art/abyss',abyssKing:'art/abyss-king',eaves:'art/eaves',bridge:'art/bridge'}
-    for(const k of ['lantern','kiln','vane'])list['device-'+k]='units/'+k
+    for(const {key} of courts)list[key]='art/'+key
+    for(const k of devices)list['device-'+k]='units/'+k
     for(const [i,k] of ['sword','lamp','scribe'].entries())list['cut'+i]='art/surge-'+k
     for(const k of actors)list[k]='units/'+(k==='hero0'?'duelist':k==='hero1'?'lamp':k==='hero2'?'scribe':k)
     for(const k of props)list[k]='props/'+k
@@ -185,11 +191,16 @@ export class Stage {
     }))
     this.tex.spark=this.glow=sparkTexture()
     Object.assign(this.tex,await strokes())
+    for(const id of [...actors,...devices.map(k=>'device-'+k)]){
+      this.tex['left-'+id]=contour(this.tex[id])
+      this.tex['right-'+id]=contour(this.tex[id],-1)
+    }
+    for(const [key,glyph] of [['seal','印'],['lock','鎖'],['storm','雷']])this.tex['glyph-'+key]=talisman(glyph)
     this.spectacle=new Spectacle(this.tex,canvas)
     this.light.uniforms.shock=this.spectacle.shock
     this.light.uniforms.band=this.spectacle.band
     const scene=this.app.stage
-    scene.addChild(this.backdrop,this.floor,this.terrain,this.danger,this.bolts,this.target,this.shadows,this.units,this.markers,this.nameplates,this.path,this.fx,this.spectacle.layer)
+    scene.addChild(this.backdrop,this.floor,this.flames,this.sparks,this.terrain,this.danger,this.shadows,this.units,this.path,this.links,this.markers,this.nameplates,this.numbers,this.fx,this.spectacle.layer)
     scene.filterArea=new Rectangle(0,0,1600,900)
     const f=new Filter({glProgram:GlProgram.from({vertex,fragment,name:'wickbound-lanterns'}),resources:{lanterns:this.light,uCutA:this.tex.cut0.source,uCutB:this.tex.cut1.source,uCutC:this.tex.cut2.source}})
     scene.filters=[f]
@@ -205,27 +216,21 @@ export class Stage {
       const m=sprite(this.backdrop,this.glow,0,0,45+i%4*30,3+i%3)
       m.blendMode='add';m.tint=0xffac60;this.streaks.push(m)
     }
-    const sorted=cells.slice().sort((a,b)=>point(a).y-point(b).y)
-    // Two staggered courses of stone underneath the walkable surface.
-    for(let layer=2;layer>=0;layer--)for(const p of sorted){
-      if(layer&&ring(p)!==0)continue
-      const {x,y}=point(p)
-      const s=sprite(this.floor,this.tex.tile,x,y+layer*11,ISO.w+1,ISO.h*1.175,.424)
-      const tone=[0xffffff,0xebe9e5,0xe3e7ec,0xd9dbe0,0xfff3e4][p*73%5]
-      s.tint=layer?layer===1?0x8d836d:0x5f574e:tone
-      this.slabs.push({p,body:s,layer,tone:s.tint})
+    this.terrace=new Terrace(this.tex)
+    this.floor.addChild(this.terrace.floor)
+    for(let i=0;i<4;i++){
+      const bank=sprite(this.floor,this.tex.cloud,0,0,440+i*47,117+i*15)
+      if(i%2===1)bank.scale.x*=-1
+      this.banks.push(bank)
     }
-    for(const x of [296,1304]){
-      const s=sprite(this.floor,this.tex.brazier,x,507,91,104,1)
-      this.lamps.push(s)
-    }
+    this.danger.addChild(this.terrace.overlay)
     this.danger.addChild(this.warning)
     for(let i=0;i<32;i++){
       const s=sprite(this.backdrop,this.glow,0,0,3+i%7,4+i%6)
       s.tint=i%3===0?0xffaa53:0xffe0ac;s.blendMode='add';this.motes.push(s)
     }
     for(let i=0;i<82;i++){
-      const s=sprite(this.backdrop,this.glow,0,0,1.5+i%3,27+i%7*4)
+      const s=sprite(i%3?this.backdrop:this.floor,this.glow,0,0,1.24+i%3,27+i%7*4)
       s.rotation=.28;s.tint=0xc2f6ff;s.alpha=.26;s.visible=false
       this.rain.push(s)
     }
@@ -259,7 +264,9 @@ export class Stage {
        if(i%5===2)s.blendMode='add'
     }
     const strokes=put(warm,new Graphics())
-    for(const p of cells)diamond(strokes,p,0xaa9062,.3,0xffd997,3)
+    strokes.circle(800,350,49).fill(0xaa9062).stroke({color:0xffd997,width:3})
+    for(const [i,ctx] of this.warningBack.entries())put(warm,new Graphics(ctx),550+115*i,414)
+    for(const [i,ctx] of [...this.plateBack,...this.selectedBack].entries())put(warm,new Graphics(ctx),550+128*i,465)
     ink(warm,800,400,'0123456789 / 盾 雷 雨 火 油 镜 −21',18)
     this.app.render()
     const complete=await this.finishPrepare()
@@ -316,20 +323,21 @@ export class Stage {
     this.active=b;this.shown=true
     const flooded=b.act===2,hot=b.act===3
     this.sky.texture=this.tex[flooded?b.room==='boss'?'rainKing':'rain':hot?b.room==='boss'?'abyssKing':'abyss':b.room]??this.tex.normal
-    this.light.uniforms.region=b.act||1
+    const map=survey(b)
+    this.tone=court(b)
+    const setting=courts[this.tone]
+    this.app.canvas.dataset.scenery=setting.key
+    this.light.uniforms.region=this.tone+1
+    this.terrace.set(b,map,first,fast,reduced,this.patterns)
+    for(const band of this.banks)band.tint=setting.mist
     this.fronts[0].visible=flooded;this.fronts[1].visible=hot
     for(const m of this.streaks)m.visible=hot&&!reduced
-    for(const {p,layer,body,tone} of this.slabs){
-      body.visible=!b.tiles[p].gone
-      body.tint=layer?tone:flooded?[0xd0fcff,0xa2dbe8,0xddffff][p%3]:hot?[0xffc5a0,0xe1ad9e,0xf3ceba][p%3]:tone
-    }
     for(const drop of this.rain)drop.visible=(flooded||b.room==='elite'&&!hot)&&!reduced
     for(const mote of this.motes)mote.tint=hot?0xff723a:flooded||b.room==='elite'?0x8de6ee:b.room==='trial'?0xff9330:0xffda84
     this.light.uniforms.frenzy=b.surge?1:0
     this.animLength=reduced?0:fast?105:265
     this.turnStamp=performance.now()
-    this.current=-1
-    this.target.clear();this.path.clear();this.warning.clear();this.bolts.clear()
+    this.path.clear();this.warning.clear()
     const previous=this.labels,labels=this.labels=new Map<string,Text[]>()
     for(const stack of previous.values())for(const item of stack)item.removeFromParent()
     const label=(parent:Container,x:number,y:number,str:string,px:number,c='#fff5db',shadow=3)=>{
@@ -339,102 +347,105 @@ export class Stage {
       const group=labels.get(key)
       if(group)group.push(item)
       else labels.set(key,[item])
+      return item
     }
-    for(const layer of [this.terrain,this.units,this.markers,this.nameplates,this.shadows])clearLayer(layer)
+    for(const layer of [this.terrain,this.units,this.links,this.markers,this.numbers,this.nameplates,this.shadows])clearLayer(layer)
     this.calm()
     this.rigs=[]
     this.altar=undefined;this.marks=[]
-    this.actors=[];this.fire=[];this.oil=[];this.currents=[]
-    const warnings=activeWarnings(b),edge=burnedRings(b),next=nextRing(b)
+    this.actors=[];this.fire=[];this.seals=[]
+    this.ignited=this.scattered=0
+    const warnings=map.attacks
+    const etched=inscriptions(b,map,this.patterns)
+    const signs=captions(b,map,this.reading,this.patterns,etched)
     const g=put(this.terrain,new Graphics())
-    const aid=this.patterns?put(this.markers,new Graphics()):null
     const player=hero(b)
-    for(const p of cells){
-      const t=b.tiles[p],{x,y}=point(p),outside=ring(p)<edge
+    for(const {p,hits:warn,caption,mirror,hot:outside,cracking} of map.view){
+      const t=b.tiles[p],{x,y}=point(p)
       if(t.gone)continue
-      if(b.act===2&&Y(p)===rainIndex(b)){
-        diamond(g,p,0x90d2e8,b.turn%2?.03:.16,0x8cecff,b.turn%2?1.4:2.6,.97)
-        if(X(p)===0)label(this.markers,x-66,y-9,'雨',20,'#97f7ff')
-      }
-      if(b.cracking?.includes(p)){
-        diamond(g,p,0xdc470a,.4,0xffb149,3.2)
-        g.moveTo(x-32,y+17).lineTo(x+4,y+7).lineTo(x-8,y-3).lineTo(x+30,y-19).stroke({color:0x2b1109,width:9})
-        g.moveTo(x-32,y+17).lineTo(x+4,y+7).lineTo(x-8,y-3).lineTo(x+30,y-19).stroke({color:0xffb32b,width:3})
-        label(this.markers,x-43,y-9,'裂',18,'#ffe087')
+      if(cracking){
+        // A fracture forks into the rock; its caption persists through fire.
+        const tilt=p%2?1:-1
+        const fracture=(points:number[],size:number)=>{
+          const line=points.map((v,j)=>j%2?y+v*tilt:x+v)
+          for(const [width,tint,alpha] of [[14,0x922512,.46],[7,0x230f0c,.96],[3.6,0xff5413,1],[1.33,0xffe689,1]]){
+            g.poly(line,false).stroke({color:tint,width:width*size,alpha,cap:'round',join:'bevel'})
+          }
+        }
+        fracture([-51,6,-38,3,-31,6,-19,1,-12,3,1,-7,4,-4,11,-5,24,-2,31,-10,39,-8,54,-4],.91)
+        fracture([-14,2,-8,8,4,9,7,17,14,18,18,25],.63)
+        fracture([2,-4,5,-14,-4,-19,-5,-28],.44)
+        fracture([24,-2,18,7,27,9,36,15],.4)
       }
       if(b.refuge===p){
-        const safe=sprite(this.terrain,this.tex.seal,x,y,137,67)
-        safe.blendMode='add';diamond(g,p,0xffcb23,.16,0xffdf63,3.4)
-        label(this.markers,x,y+13,'金羽',18,'#fffb8e')
-      }
-      if(t.wet)diamond(g,p,0x14afda,.26,0x68b3d3,1,.87)
-      if(t.oil){
-        const s=sprite(this.terrain,this.tex.oil,x,y,ISO.w*.91,ISO.h*.91)
-        this.oil.push(s)
+        const safe=sprite(this.terrain,this.tex.seal,x,y,132,64)
+        safe.blendMode='add'
       }
       if(t.rune){
-        const mark=sprite(this.terrain,this.tex.mandala,x,y,132,66)
-        mark.tint=t.rune.mode==='lock'?0xffad77:t.rune.mode==='storm'?0x62fcea:0xffceff
-        label(this.markers,x-34,y+7,(t.rune.mode==='lock'?'锁':t.rune.mode==='storm'?'雷':'符')+t.rune.power,15,'#ffcaeb')
+        const mark=sprite(this.terrain,this.tex['glyph-'+t.rune.mode],x,y-5,100,50)
+        const aura=sprite(this.terrain,this.glow,x,y-4,91,48)
+        aura.blendMode='add';aura.tint=t.rune.mode==='storm'?0xeac34d:0xe1430c;aura.alpha=.26
+        this.seals.push({node:mark,base:y-5,pos:p})
       }
       if(t.device){
-        const k=t.device,heat=t.heat??0,covered=!!at(b,p),alert=warnings.some(w=>exposed(b,w,p))
+        const k=t.device,heat=t.heat??0,covered=!!at(b,p),alert=!!warn.length
         const hue=k==='vane'?color.jade:k==='kiln'?heat?color.fire:0xffc06e:color.ice
         const behind=b.units.some(u=>u.hp&&point(u.pos).x===x&&point(u.pos).y===y+74)
         const ax=x+((covered||behind)?(x>800?-43:43):0),ay=y+(covered?-4:alert?-7:7)
         const tx=this.tex['device-'+k]
         const h=(covered||behind?47:k==='vane'?88:k==='kiln'?65:81)
-        g.ellipse(ax,ay,covered?18:33,covered?8:13).fill({color:0x23140d,alpha:.76}).stroke({color:hue,width:2.2})
+        const light=groundLight(b,map,p)
+        const side=light.side?'right-':'left-'
+        const foot=weight(this.shadows,this.glow,tx,h*tx.width/tx.height,h,light)
+        foot.position.set(ax,ay-3)
         const gem=sprite(this.terrain,this.glow,ax,ay-h*.43,h*1.25,h*1.1)
         gem.blendMode='add';gem.tint=hue
         const node=sprite(covered||behind?this.markers:this.units,tx,ax,ay,h*tx.width/tx.height,h,.93)
         node.zIndex=y-1
-        this.rigs.push({node,gem,x:ax,y:ay,p,hot:heat>0})
+        const rim=edgeLight(node,this.tex[side+'device-'+k],light)
+        this.rigs.push({node,rim,gem,x:ax,y:ay,p,hot:heat>0})
         if(k==='kiln'&&heat){
           const embers=sprite(this.markers,this.tex.fire,ax,ay-h*.46,h*.58,h*.69,.96)
-          this.fire.push({node:embers,x:ax,y:ay,h:h*.69,p})
-          label(this.markers,ax+23,ay-23,String(heat),18,'#ffe6a4',5)
+          this.fire.push({node:embers,h:h*.69,phase:p,tilt:1,alpha:.91})
         }
       }
-      if(t.charge||t.trap)this.currents.push(p)
-      if(ring(p)===next)diamond(this.warning,p,0xfa8621,.17,0xffb732,2.7,.86)
-      if(outside)diamond(this.warning,p,0x922007,.51,0xff8022,1.5)
       if(t.fire||outside){
-        const h=outside?46:62
-        const s=sprite(this.terrain,this.tex.fire,x,y+11,outside?90:79,h,.92)
-        s.alpha=outside?.74:.95
-        this.fire.push({node:s,x,y,h,p})
+        const full=!!t.fire, h=full?57:40
+        const fan=full?3:2
+        for(let j=0;j<fan;j++){
+          const phase=p*2.57+j*2.09,tilt=Math.sin(phase)
+          const high=h*(j===0?.99+.25*tilt:.50+.17*tilt)
+          const dx=j===0?tilt*8:(j===1?-1:1)*(22+5*tilt)
+          // Reuse a bounded pool, grouped by blend. A full fire ring still
+          // needs only one batch for the roots and one for the hot tips.
+          const layer=j===0?this.flames:this.sparks
+          const index=j===0?this.ignited++:this.scattered++
+          const embers=(layer.children[index] as Sprite)??sprite(layer,this.tex.fire,0,0,1,1,.94)
+          embers.visible=true
+          embers.position.set(x+dx,y+7+3*tilt)
+          embers.scale.x=(tilt<0?-1:1)*high*(1.04+.23*Math.cos(phase))/embers.texture.width
+          embers.height=high
+          embers.tint=j===0?0xffcc93:0xff9648
+          if(j!==0)embers.blendMode='add'
+          this.fire.push({node:embers,h:high,phase,tilt,alpha:full?j===0?.95:.72:.77})
+        }
       }
       if(p===player.pos){
         const halo=sprite(this.terrain,this.tex.halo,x,y,134,59)
-        halo.tint=0x8bffce;halo.blendMode='add'
-        diamond(this.warning,p,0x21bca7,.1,color.jade,3,.99)
+        halo.tint=0x8bffce;halo.blendMode='add';halo.alpha=.62
       }
       if((b.act??1)===1&&b.room==='boss'&&p===ALTAR&&!b.phase2){
         this.altar=sprite(this.terrain,this.tex.seal,x,y,146,73)
-        if(warded(b))diamond(this.warning,p,0xffb535,.15,0xffdf77,3)
+        this.altar.tint=warded(b)?0xffeb95:0xe9b072
       }
-      const warn=warnings.filter(w=>exposed(b,w,p))
-      if(aid)facets(aid,x,y,t,!!warn.length,outside)
       for(const w of warnings)if(w.hook&&w.cells.includes(p)){
         const prev=w.cells[w.cells.indexOf(p)-1]??w.from
-        arrow(this.warning,p,prev,exposed(b,w,p)?0xffbe67:0xaeafa4,true)
+        arrow(this.warning,p,prev,warn.includes(w)?0xffbe67:0xaeafa4,true)
       }
       if(warn.length){
-        const dmg=warn.reduce((sum,w)=>sum+w.dmg,0)
-        const fuel=t.oil||t.fire||t.wet
-        diamond(this.warning,p,0xd00c19,fuel?.27:.55,0xffd2a0,2.5,.95)
-        diamond(this.warning,p,0xf41d19,.13,0xff302a,3.4,.86)
-        if(warn.some(w=>w.mirror!=null)){
-          diamond(this.warning,p,0xff1a5b,.04,0xff9dce,3.7,.74)
-          const mirror=sprite(this.terrain,this.tex.glass,x,y,149,75);mirror.alpha=.94
-        }
-        const occupied=at(b,p)
-        const behind=b.units.some(a=>a.hp&&point(a.pos).x===x&&point(a.pos).y===y+74&&a.kind!=='keg')
-        const dx=behind?(x>800?41:-41):0
-        const mark=put(this.markers,new Container(),x+(this.held?0:dx),y+(occupied?17:0))
-        this.marks.push({item:mark,dx})
-        const text=warn.some(w=>w.mirror!=null)?'镜 −'+dmg:warn.length>1?'合 −'+dmg:(warn[0].hook?'钩'+dirArrow(p,warn[0].from):dirArrow(warn[0].from,p))+' −'+dmg
+        const {dx,dy,design,scaleX,scaleY}=signs.get(p)!
+        const mark=put(this.numbers,new Container(),x+dx,y+dy)
+        this.marks.push({item:mark,dx,dy,x,y})
         if(warn.length>1){
           for(const w of warn){
             const from=point(w.from)
@@ -447,12 +458,14 @@ export class Stage {
               .fill(0xfff2bc).stroke({width:1.8,color:0x711018})
           }
         }
-        put(mark,new Graphics(this.warningBack))
-        label(mark,0,-1,text,17,'#fff8db',2)
-        mark.scale.set(this.reading)
+        put(mark,new Graphics(this.warningBack[design]))
+        label(mark,0,-1,caption,17,mirror?'#fff1ae':'#fff8e1',2.5)
+        mark.scale.set(scaleX,scaleY)
 
       }
     }
+    for(let i=this.ignited;i<this.flames.children.length;i++)this.flames.children[i].visible=false
+    for(let i=this.scattered;i<this.sparks.children.length;i++)this.sparks.children[i].visible=false
     if(b.act===2&&b.room==='boss'){
       const boss=b.units.find(isBoss)!
       for(const bell of bells(b))if(!bell.stun&&boss.hp){
@@ -461,7 +474,17 @@ export class Stage {
         this.warning.moveTo(a.x,a.y).quadraticCurveTo(mid,(a.y+z.y)/2-23,z.x,z.y).stroke({color:0xffda84,alpha:.75,width:2.2})
       }
     }
-    const plates=nameplates(b,this.reading,this.marks.map(({item})=>({x:item.x,y:item.y,w:78,h:28})))
+    // Markers go above the devices and their embers, even when a rig
+    // shares a square with a unit. Reserve them before placing any HP.
+    const aid=this.patterns?put(this.markers,new Graphics()):null
+    for(const mark of etched){
+      if(mark.kind==='text'){
+        const item=label(this.markers,mark.x,mark.y,mark.text,mark.px,mark.color,mark.w>20?4:3)
+        item.scale.x=1
+        if(item.width>mark.w)item.width=mark.w
+      }else if(aid)facet(aid,mark)
+    }
+    const plates=nameplates(b,this.reading,[...signs.values(),...etched])
     for(const u of b.units){
       if(!u.hp)continue
       const id=artId(u,b.role),tx=this.tex[id]
@@ -469,17 +492,25 @@ export class Stage {
       const node=put(this.units,new Container())
       const {x,y}=point(u.pos)
       node.position.set(x,y);node.zIndex=y
-      const shadow=sprite(this.shadows,this.glow,x+2,y+5,w*1.2,h*.4)
-      shadow.tint=0x0a1114;shadow.alpha=.9
-      const body=sprite(node,tx,0,6,w,h,1)
+      const light=groundLight(b,map,u.pos),side=light.side?'right-':'left-'
+      const shadow=weight(this.shadows,this.glow,tx,w,h,light)
+      shadow.position.set(x,y)
+      const body=sprite(node,tx,0,5,w,h,1)
+      const rim=edgeLight(body,this.tex[side+id],light)
       if(u.fear||u.stun)body.tint=0xa997ad
       const hp=put(this.nameplates,new Container(),x,y)
       hp.scale.set(this.reading)
       const plate=plates.get(u.id)
       const dx=(plate?.x??x)-x,dy=(plate?.y??y)-y
+      let leader:Graphics|undefined,tag:Graphics|undefined
       if(plate&&Math.hypot(plate.dx,plate.dy)>20){
-        const hairline=put(hp,new Graphics())
-        const tx=-dx/this.reading,ty=(9-plate.dy)/this.reading
+        const hairline=leader=put(this.links,new Graphics(),x+dx,y+dy)
+        hairline.scale.set(this.reading)
+        // Dock near the foot if the label had to move below the actor.
+        // A side label meets the shoulder instead of crossing the face.
+        const dockX=Math.sign(dx)*Math.min(w*.14,Math.abs(dx)*.27,18)
+        const dockY=dy>-.39*h?-.12*h:Math.max(1-h,dy)
+        const tx=(dockX-dx)/this.reading,ty=(dockY-dy)/this.reading
         for(const [width,color] of [[4,0x2c1e16],[1.55,u.kind==='hero'?0x53ffda:0xffce77]]){
           hairline.moveTo(0,3).lineTo(tx,ty).stroke({alpha:.9,width,color})
         }
@@ -492,7 +523,7 @@ export class Stage {
       if(u.kind!=='keg'){
         const boss=isBoss(u)
         const width=boss?116:76
-        put(hp,new Graphics(this.plateBack[Number(boss)]))
+        tag=put(hp,new Graphics(this.plateBack[Number(boss)]))
         const bars=put(hp,new Graphics())
         bars.roundRect(-width/2+3,6,(width-6)*u.hp/u.max,4,2).fill(u.kind==='hero'?0x56ffd8:0xfd4833)
         label(hp,0,-1,u.hp+'/'+u.max,boss?16:14,'#fffbe9',2)
@@ -502,7 +533,7 @@ export class Stage {
       const start=b.effects.find(e=>e.kind==='move'&&e.uid===u.id)
       const hit=b.effects.some(e=>e.kind==='hit'&&e.uid===u.id&&e.value)
       const attack=b.effects.some(e=>e.kind==='attack'&&e.uid===u.id||e.kind==='cast'&&u.kind==='hero')
-      this.actors.push({node,body,u,hp,hit,attack,dx,dy,from:!first&&start?.from!=null?start.from:u.pos})
+      this.actors.push({node,body,rim,shadow,side,leader,tag,u,hp,hit,attack,dx,dy,from:!first&&start?.from!=null?start.from:u.pos})
     }
     for(const stack of previous.values())for(const stale of stack)stale.destroy()
     if(!first){
@@ -523,13 +554,9 @@ export class Stage {
     return nearest
   }
   focus(active:boolean){
-    if(this.held!==active){
-      for(const mark of this.marks)mark.item.x+=active?-mark.dx:mark.dx
-    }
-    this.held=active
-    this.nameplates.visible=!active
-    this.units.alpha=active?.18:1
-    this.shadows.alpha=active?.1:1
+    this.terrace?.guide.reveal(active)
+    // Keep secondary labels off the path of the warnings as they settle.
+    this.links.visible=this.nameplates.visible=!active
   }
   pulse(p:number,power:number){
     if(this.reduced)return
@@ -540,48 +567,38 @@ export class Stage {
     if(power>=.5)this.burstAt=this.glowAt
   }
   aim(p:number,expected?:Battle,index?:number){
-    const b=this.active,g=this.target.clear(),high=this.path.clear()
+    const b=this.active,high=this.path.clear()
     if(!b)return
-    const pending=index!=null
-    if(pending){
-      const kind=index===STEP?'move':def(b.hand[index]).aim
-      if(['move','foe','line'].includes(kind))for(const q of legal(b,index)){
-        const danger=kind==='move'&&(incoming(b,q)>0||b.tiles[q].fire||b.tiles[q].trap||b.tiles[q].rune||b.cracking?.includes(q)||ring(q)<burnedRings(b))
-        const c=danger?0xffaa62:kind==='foe'?color.gold:color.jade
-        const {x,y}=point(q)
-        diamond(g,q,c,.20,c,2,.82)
-        if(!at(b,q))g.circle(x-34,y,5).fill(c).stroke({color:0x16231c,width:2})
-      }
+    this.terrace.guide.aim(p,expected,index)
+    for(const {u,tag} of this.actors)if(tag){
+      const ctx=(u.pos===p?this.selectedBack:this.plateBack)[Number(isBoss(u))]
+      if(tag.context!==ctx)tag.context=ctx
     }
+    const pending=index!=null
     if(p<0)return
     if(expected){
-      const changed=new Set<number>()
       for(const e of expected.effects){
-        if(['hit','spark','blast','trap','wind','oil','buff','move','rune','trigger','device'].includes(e.kind)||e.device)changed.add(e.p)
         if(e.kind==='device'){
           const {x,y}=point(e.p),tint=e.device==='vane'?color.jade:e.device==='kiln'?color.fire:color.ice
-          high.ellipse(x,y,58,27).stroke({color:0x281416,width:7})
-          high.ellipse(x,y,58,27).stroke({color:tint,width:3})
+          high.ellipse(x,y,58,27).stroke({color:0x281416,width:5.44})
+          high.ellipse(x,y,58,27).stroke({color:tint,width:2.36})
         }
         if(e.kind==='device'&&e.device==='vane'&&e.direction!=null){
           const d=axes[e.direction],span=vaneLine(e.p,d).filter(q=>!b.tiles[q].gone)
           if(d[0]+d[1]<0)span.reverse()
-          for(const q of span)diamond(g,q,color.jade,.18,color.jade,2.2,.94)
           if(span.length>1)arrow(high,span[0],span.at(-1)!,color.jade,true)
         }
       }
-      for(const q of changed)diamond(g,q,color.gold,.27,0xffefad,3,.86)
       for(const a of b.units){
         const t=expected.units.find(z=>z.id===a.id)
         if(t&&a.pos!==t.pos){
           const c=t.kind==='hero'?color.jade:color.gold
           const {x,y}=point(t.pos)
-          diamond(g,t.pos,c,.24,c,3.5,.96)
           const path=expected.effects.filter(e=>e.kind==='move'&&e.uid===a.id&&e.from!=null)
           if(path.length>1)for(const e of path)arrow(high,e.from!,e.p,c)
           else arrow(high,a.pos,t.pos,c)
-          high.ellipse(x,y,41,20).stroke({color:0x302114,width:7})
-          high.ellipse(x,y,41,20).stroke({color:c,width:4})
+          high.ellipse(x,y,41,20).stroke({color:0x302114,width:5.22})
+          high.ellipse(x,y,41,20).stroke({color:c,width:2.31})
         }
       }
       for(const e of expected.effects)if(e.kind==='spark'&&e.from!==undefined&&e.from!==e.p)arrow(high,e.from,e.p,color.ice,true)
@@ -594,13 +611,12 @@ export class Stage {
         for(const q of w.cells)if(w.cells.length<9||q===p)arrow(high,source.pos,q,0xff9179,true)
       }
     }
-    const c=expected?0xfff1ae:pending?0xff4422:0xfff9df
-    diamond(g,p,c,.1,c,4)
+    const c=expected?0xfff1ae:pending?0xff6635:0xfff9df
     if(pending){
       const {x,y}=point(p)
       high.moveTo(x-71,y-5).lineTo(x-81,y).lineTo(x-71,y+5)
         .moveTo(x+71,y-5).lineTo(x+81,y).lineTo(x+71,y+5)
-        .stroke({color:c,width:4,cap:'round',join:'round'})
+        .stroke({color:c,width:3,cap:'round',join:'round'})
     }
   }
   private animate(item:Container,duration:number,step:(x:number)=>void){
@@ -642,8 +658,23 @@ export class Stage {
       if(e.kind==='trigger'&&order<12)flourish(e.p,'shards',166,-31,-.44,40*order++)
       if(e.kind==='mirror')flourish(e.p,'glass',277,-49,1.2)
       if(e.kind==='bell')flourish(e.p,'shards',211,-49,1)
-      if(e.kind==='fall')flourish(e.p,'flare',129,12,-.4)
-      if(e.kind==='rainline')for(let j=-3;j<=3;j++)flourish(e.p+j,'water',145,-11,.41,25*(j+3))
+      if(e.kind==='fall'){
+        const {x,y}=point(e.p)
+        for(let j=0;j<7;j++){
+          const angle=j*5.14+e.p
+          const rock=put(this.fx,new Graphics(),x,y)
+          const size=3+(j*4+e.p)%6
+          rock.poly([-size,0,0,-size,size*.9,-size*.6,size,.5,0,size*.71],true)
+            .fill(j%3===1?0x401d18:0x25141a).stroke({width:1,color:0xe58147})
+          rock.poly([-size,0,0,-size,size*.9,-size*.6,2,-1],true).fill(0x895341)
+          this.animate(rock,this.animLength*1.76,k=>{
+            rock.x=x+(15+42*k)*Math.cos(angle)
+            rock.y=y+11*Math.sin(angle)-Math.sin(Math.PI*k)*(15+j*4)+31*k*k
+            rock.rotation=angle+k*4.8
+            rock.alpha=Math.min(1,k*15,(1-k)*2.38)
+          })
+        }
+      }
     }
     const primary=events.find(e=>e.kind==='wind'||e.kind==='spark'||e.kind==='blast'||e.kind==='block'||e.kind==='perfect'||e.kind==='surge')
     if(primary&&!special){
@@ -670,10 +701,10 @@ export class Stage {
       }
     }
     if(special)return
-    const hot=events.filter(e=>['blast','hit','wind','spark','oil','kill','stun','perfect','surge'].includes(e.kind))
+    const hot=events.filter(e=>['blast','hit','wind','spark','kill','stun','perfect','surge'].includes(e.kind))
     for(const e of hot.slice(0,38)){
       const {x,y}=point(e.p),z=point(e.from??e.p)
-      const c=e.kind==='spark'?color.ice:e.kind==='oil'||e.kind==='wind'?color.jade:e.kind==='blast'?color.fire:color.gold
+      const c=e.kind==='spark'?color.ice:e.kind==='wind'?color.jade:e.kind==='blast'?color.fire:color.gold
       const sparks=put(this.fx,new Graphics(),x,y)
       sparks.blendMode='add'
       if(e.kind==='spark'){
@@ -718,6 +749,12 @@ export class Stage {
     const now=performance.now(),age=this.spectacle.tick(now,now-this.turnStamp)
     const s=this.reduced?0:(this.turnStamp+age)/1000
     this.time=s
+    this.terrace.update(s,now,age,this.reduced)
+    const shift=1-this.terrace.guide.tilt
+    this.units.alpha=.18+.82*shift
+    this.shadows.alpha=.10+.90*shift
+    this.links.alpha=this.nameplates.alpha=Math.max(0,1-(1-shift)*5)
+    for(const {item,dx,dy,x,y} of this.marks)item.position.set(x+dx*shift,y+dy*shift)
     this.light.uniforms.seconds=s
     this.light.uniforms.impactAge=this.reduced?2:Math.min(2,(now-this.burstAt)/(this.animLength<200?254:466))
     this.light.uniforms.flashPower=this.reduced?0:Math.max(this.flash*Math.max(0,1-age/270),this.glowPower*Math.max(0,1-(now-this.glowAt)/190))
@@ -738,7 +775,7 @@ export class Stage {
     })
     if((b.room==='elite'||b.act===2)&&!this.reduced)this.rain.forEach((drop,i)=>{
       const speed=500+73*(i%8)+(b.act===2&&b.turn%2===0?295:0)
-      drop.alpha=b.act===2?(i%3===0?.48:.24):.26
+      drop.alpha=i%3===0?(b.act===2?.21:.16):.27
       drop.y=(i*233.4+speed*s)%960-30
       drop.x=(i*229.7+.33*(960-drop.y))%1640-20
     })
@@ -751,16 +788,31 @@ export class Stage {
       m.y=924-(i*84.5+s*(b.room==='trial'||b.act===3?37+8*(i%5):7+3*(i%7)))%945
       m.alpha=.59+.39*Math.sin(s*3+i)
     })
-    this.lamps.forEach((a,i)=>a.height=104+Math.sin(s*6+i*3)*2)
+    this.banks.forEach((band,i)=>{
+      const side=i%2?1:-1
+      band.x=800+side*(i<2?442:288)+Math.sin(i*4+s*.154)*58
+      band.y=(i<2?492:604)+Math.sin(s*.21+i*7)*14
+      band.alpha=(this.tone===0?.36:this.tone===1?.29:.19)+Math.sin(i+s*.31)*.04
+    })
+    for(const {node,base,pos} of this.seals){
+      node.y=base+1.55*Math.sin(pos+s*2.2)
+      node.alpha=.88+.106*Math.sin(pos+s*2.66)
+    }
     this.warning.alpha=.91+.09*Math.sin(s*4.4)
-    for(const {node,u,body,from,hp,attack,hit,dx:plateX,dy:plateY} of this.actors){
+    for(const {node,u,body,rim,shadow,side,leader,from,hp,attack,hit,dx:plateX,dy:plateY} of this.actors){
       const a=point(from),z=point(u.pos),k=this.animLength?1-Math.pow(1-Math.min(1,age/this.animLength),3):1
       node.x=a.x+(z.x-a.x)*k
       node.y=a.y+(z.y-a.y)*k-(from===u.pos?0:Math.sin(k*Math.PI)*12)
+      shadow.position.set(node.x,a.y+(z.y-a.y)*k)
       const kick=this.animLength?Math.sin(Math.PI*Math.min(1,age/this.animLength)):0
       if(b.role===2&&u.kind==='hero'){
         const tx=attack&&kick>.12?this.tex['scribe-attack']:this.tex.hero2
-        if(body.texture!==tx){body.texture=tx;body.width=Math.min(193,body.height*tx.width/tx.height)}
+        if(body.texture!==tx){
+          const height=body.height
+          body.texture=tx;body.height=height;body.width=Math.min(193,height*tx.width/tx.height)
+          rim.texture=this.tex[side+(tx===this.tex.hero2?'hero2':'scribe-attack')]
+          rim.width=body.width;rim.height=height
+        }
       }
       if(attack||hit){
         const dx=(u.kind==='hero'?1:-1)*(hit?-1:1)
@@ -768,33 +820,26 @@ export class Stage {
         node.y-=kick*(attack?7:2)
       }
       hp.position.set(node.x+plateX,node.y+plateY)
+      leader?.position.copyFrom(hp.position)
       node.zIndex=node.y
       if(u.kind!=='keg'){
-        body.y=6+Math.sin(s*2.8+u.id*20)*1.6
+        body.y=5+Math.sin(s*2.8+u.id*20)*.51
         body.rotation=(u.stun?-.12:.008*Math.sin(s*2+u.id))+(hit?-.086:attack?.06:0)*kick
       }
+      rim.y=body.y;rim.rotation=body.rotation
     }
-    for(const {node,gem,y,p,hot} of this.rigs){
+    for(const {node,rim,gem,y,p,hot} of this.rigs){
       const wave=Math.sin(p*3.1+s*3.53)
       gem.alpha=(hot?.86:.54)+.15*wave
-      if(b.tiles[p].device==='lantern')node.y=y+2.7*wave
-      if(b.tiles[p].device==='vane')node.rotation=.032*wave
+      if(b.tiles[p].device==='lantern')node.y=y+.5*wave
+      if(b.tiles[p].device==='vane')node.rotation=.028*wave
+      rim.y=node.y;rim.rotation=node.rotation
     }
-    for(const {node,h,p} of this.fire){
-      node.height=h*(1+.13*Math.sin(p*s*.2+6*s)+.04*Math.sin(11*s+p))
-      node.rotation=.07*Math.sin(s*5+p)
-    }
-    this.oil.forEach((o,i)=>o.alpha=.89+.1*Math.sin(2.3*s+i))
-    if(Math.floor(s*10)!==this.current||this.current===0){
-      this.current=Math.floor(s*10)
-      this.bolts.clear()
-      for(const p of this.currents){
-        const {x,y}=point(p)
-        const g=this.bolts
-        g.moveTo(x-43,y)
-        for(let k=1;k<=6;k++)g.lineTo(x-43+14*k,y+11*Math.sin(p+this.current*7+k*17))
-        g.stroke({color:0x8deaff,width:2.7})
-      }
+    for(const {node,h,phase,tilt,alpha} of this.fire){
+      const v=Math.sin(s*(5.38+tilt)+phase)
+      node.height=h*(1+.146*v+.09*Math.sin(s*9.7+phase*3.17))
+      node.rotation=tilt*.14+.086*Math.sin(s*5.1+phase)
+      node.alpha=alpha*(.91+.083*v)
     }
     for(let i=this.motions.length-1;i>=0;i--){
       const m=this.motions[i],t=(this.turnStamp+age-m.birth)/m.duration

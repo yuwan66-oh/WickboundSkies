@@ -643,6 +643,13 @@ frame.addEventListener('pointerup',e=>{
   if(p>=0)play(i,p)
 })
 frame.addEventListener('pointercancel',cancel)
+// A pointer can leave a letterboxed stage or the entire window without
+// passing another cell. Retain keyboard focus and any captured drag.
+function leaveBoard(){
+  stage.pointer.x=stage.pointer.y=0
+  if(ready&&!dragging&&!nav.visible&&!film&&!trial&&!lock&&!queue.length&&combat()&&hover!==-1)aimAt(-1)
+}
+frame.addEventListener('pointerleave',leaveBoard)
 frame.addEventListener('click',e=>{
   if(!ready||lock||trial)return
   const hand=(e.target as HTMLElement).closest<HTMLElement>('[data-hand]')
@@ -766,7 +773,7 @@ window.addEventListener('keydown',e=>{
  }
 })
 window.addEventListener('keyup',e=>{if(e.key==='Alt'){held=false;groundView()}})
-window.addEventListener('blur',()=>{held=false;groundView();if(dragging)cancel()})
+window.addEventListener('blur',()=>{held=false;groundView();if(dragging)cancel();leaveBoard()})
 const sprites=new Map<string,HTMLImageElement>()
 async function prepareCards(ids:number[]){
  const urls=new Set([
@@ -801,12 +808,35 @@ window.wickDesktop?.awake(()=>{
  if(combat())stage.app.start()
  toast('已续上灯火')
 })
+// WebGL is only one half of the first frame. The route SVG, HUD and
+// enlarged hand each use different raster programs in the compositor.
+// Prepare one of each under the loading screen without touching a live slot.
+async function primeInterface(route:string,turn:string){
+  const raster=()=>new Promise<void>(resolve=>{
+    const limit=window.setTimeout(resolve,300) // a background tab may not receive rAF
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(limit);resolve()}))
+  })
+  try{
+    for(const [id,markup] of [['route',route],['turn',turn],['card','<div class="hand">'+cardArt(classes[0].deck[0])+'</div>']]){
+      standby.dataset.prime=id
+      standby.innerHTML=markup
+      await raster()
+    }
+    performance.mark('panels-ready')
+  }finally{
+    standby.replaceChildren()
+    delete standby.dataset.prime
+  }
+}
 async function init(){
-  await Promise.all([stage.init(world),prepareCards(classes.flatMap(c=>c.deck).concat(s.game?.deck??[])),document.fonts.load('40px Brush'),document.fonts.load('20px Song'),document.fonts.load('22px Title')])
+  accessibility()
   const preview=newSave()
   start(preview,s.role,730)
+  const route=mapScreen(preview,0)
   visit(preview,0)
-  accessibility()
+  await Promise.all([stage.init(world),primeInterface(route,boardUI(preview)),sound.primeDevice(),
+    prepareCards(classes.flatMap(c=>c.deck).concat(s.game?.deck??[])),
+    document.fonts.load('40px Brush'),document.fonts.load('20px Song'),document.fonts.load('22px Title')])
   stage.prepare(preview.game!.battle!,s.settings.reduced,s.settings.fast)
   await stage.finishPrepare()
   paint();ready=true;get('loading').remove();nav.begin()

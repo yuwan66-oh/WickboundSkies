@@ -26,10 +26,10 @@ void main(){
   float t=seconds;
   float w=.66+.17*sin(t*5.1)+.11*sin(8.0*t);
   float l=spot(p,vec2(.046,.353),125.)*w+spot(p,vec2(.953,.355),125.)*(1.25-w);
-  float f=spot(p,vec2(.185,.525),165.)*(1.2-w)+spot(p,vec2(.816,.525),165.)*w;
+  float f=spot(p,vec2(.131,.378),176.)*(1.2-w)+spot(p,vec2(.869,.378),176.)*w;
   vec2 v=(p-.5);
   float vignette=dot(v,v);
-  vec3 radiance=(l+f)*vec3(.50,.18,.014)+spot(p,strike,58.)*flashPower*accent*.78;
+  vec3 radiance=(l+f*(region<1.5?.22:region<2.5?.84:region<3.5?.24:.71))*vec3(.46,.146,.014)+spot(p,strike,58.)*flashPower*accent*.78;
   // Gold dust catches the two expanding rims in the plane of the board.
   if(impactAge<1.){
     vec2 q=(p-strike)*vec2(1.77778,1.84);
@@ -49,9 +49,14 @@ void main(){
   if(region>1.5 && region<2.5){
     float ripple=.52+.25*sin(p.y*78.+t*2.3)+.16*cos(p.x*27.+p.y*44.-t*1.8);
     rgb+=vec3(.018,.093,.16)*ripple*(edge+smoothstep(.67,1.,p.y));
-  }else if(region>2.5){
+  }else if(region>2.5 && region<3.5){
     float lava=.56+.19*sin(p.x*81.+p.y*52.+t*1.8)+.16*sin(p.x*27.-t*3.4);
     rgb+=vec3(.38,.058,.004)*lava*(edge*.48+smoothstep(.62,1.,p.y));
+  }
+  if(region>3.5){
+    float bell=spot(p,vec2(.5,.154),13.);
+    rgb+=vec3(.136,.036,.006)*bell*(.96+.04*sin(t*2.));
+    rgb+=vec3(.115,.013,.003)*edge;
   }
   if(shock.z>0.){
     rgb+=accent*.16*shock.z*(1.-vignette);

@@ -169,7 +169,13 @@ const restore=async(s:Save,font:0|1|2)=>{
   check.equal(encode(await state(page)),data)
 }
 try{
- if(sv)await page.goto(sv.resolvedUrls!.local[0])
+ if(sv){
+   const response=await page.goto(sv.resolvedUrls!.local[0])
+   check.ok(response && response.ok())
+   const body=await response.body()
+   check.ok(body.equals(readFileSync('dist/index.html')),'The browser must display the packaged index')
+   rec.web=createHash('sha256').update(body).digest('hex')
+ }
  await ready(page,'hub')
  rec.device=await info(page)
  if(dpr)check.equal(rec.device.dpr,dpr)

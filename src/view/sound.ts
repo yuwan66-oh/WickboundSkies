@@ -21,9 +21,22 @@ export class Soundscape {
   private settings:Settings
   private active:Music[]=['hub','pines']
   constructor(settings:Settings){this.settings=settings}
+  private device?:AudioContext
+  // Device negotiation is synchronous on some Windows audio drivers.
+  // Reserve a silent context while the loading screen is still active.
+  // No media source is connected or started before a player gesture.
+  primeDevice(){
+    if(this.ctx||this.device||typeof AudioContext==='undefined')return
+    try{
+      const ac=this.device=new AudioContext()
+      if(ac.state==='running')void ac.suspend().catch(()=>{})
+    }catch{ /* A gesture can retry on devices that require one. */ }
+  }
   unlock(){
     if(this.ctx){if(this.ctx.state==='suspended')void this.ctx.resume();return}
-    const ac=this.ctx=new AudioContext()
+    const ac=this.ctx=this.device??new AudioContext()
+    this.device=undefined
+    if(ac.state==='suspended')void ac.resume()
     const master=this.master=ac.createGain()
     const bus=this.music=ac.createGain()
     this.sfx=ac.createGain();this.sfx.connect(master)

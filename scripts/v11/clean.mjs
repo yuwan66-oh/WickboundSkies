@@ -7,10 +7,12 @@ import {mkdirSync,existsSync,lstatSync,readFileSync,writeFileSync,readdirSync,co
 import {dirname,resolve,join,relative,sep} from 'node:path'
 import {stripVTControlCharacters} from 'node:util'
 const root=realpathSync('.')
-assert.equal(JSON.parse(readFileSync('package.json','utf8')).version,'1.1.0')
-const work=resolve('.tmp/v11'),report=resolve('reports/v1.1')
+const version=JSON.parse(readFileSync('package.json','utf8')).version
+assert.match(version,/^1\.[12]\.0$/)
+const tag='v'+version.slice(0,3),series=tag.replace('.','')
+const work=resolve('.tmp',series),report=resolve('reports',tag)
 mkdirSync(work,{recursive:true});mkdirSync(report,{recursive:true})
-assert.equal(realpathSync(work),join(root,'.tmp','v11'))
+assert.equal(realpathSync(work),join(root,'.tmp',series))
 const sha=(data)=>createHash('sha256').update(data).digest('hex')
 const sorted=from=>readdirSync(from,{recursive:true,withFileTypes:true}).filter(d=>d.isFile())
  .map(d=>relative(from,join(d.parentPath,d.name)).replaceAll('\\','/')).sort()
@@ -79,7 +81,7 @@ try{
  out.matched=local.length;out.passed=true
 }finally{
  assert.equal(realpathSync(scratch),scratch)
- assert.ok(dirname(scratch)===realpathSync(work)&&scratch.startsWith(join(root,'.tmp','v11','clean-')))
+ assert.ok(dirname(scratch)===realpathSync(work)&&scratch.startsWith(join(root,'.tmp',series,'clean-')))
  rmSync(scratch,{recursive:true,maxRetries:6,retryDelay:200})
  assert.ok(!existsSync(scratch))
  out.cleaned=true

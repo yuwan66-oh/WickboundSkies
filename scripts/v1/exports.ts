@@ -16,14 +16,32 @@ export async function receive(app:Browser|ElectronApplication,page:Page,button:s
  const folder=join(await app.evaluate(({app})=>app.getPath('userData')),'Exports')
  const all=()=>existsSync(folder)?readdirSync(folder).filter(f=>f.endsWith('.json')):[]
  const before=new Set(all())
- await click(page,button)
+ // File size may become nonzero while Chromium is still renaming/locking the file.
+ // Observe the same native download as the game and require its completion first.
+ const observer=await app.evaluateHandle(({session})=>{
+   const done=new Promise<string>(resolve=>{
+     const timer=setTimeout(()=>resolve('timed out'),12000)
+     session.defaultSession.once('will-download',(_event,item)=>{
+       item.once('done',(_e,state)=>{clearTimeout(timer);resolve(state)})
+     })
+   })
+   return {done}
+ })
+ try{
+   await click(page,button)
+   check.equal(await observer.evaluate(o=>o.done),'completed','native download')
+ }finally{await observer.dispose()}
  for(let i=0;i<140;i++){
    const written=all().filter(f=>!before.has(f))
    if(written.length){
      check.equal(written.length,1)
      check.match(written[0],button==='exportTape'?/^Wickbound-replay-/:/^Wickbound-[123]-/)
      const file=join(folder,written[0])
-     if(statSync(file).size){copyFileSync(file,path);return}
+     try{
+       if(statSync(file).size){copyFileSync(file,path);return}
+     }catch(err){
+       if((err as NodeJS.ErrnoException).code!=='EBUSY'||i===139)throw err
+     }
    }
    await delay(50)
  }

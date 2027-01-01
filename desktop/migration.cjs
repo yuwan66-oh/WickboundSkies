@@ -48,12 +48,14 @@ function inheritGame(data,dir){
  if(fs.existsSync(path.join(data,'Local Storage','leveldb')))return false
  const local=path.resolve(dir)
  const adjacent=path.resolve(local,'..','..')
- const newer=['WickboundData-v1.0','WickboundData-v1.0.0'].map(n=>path.join(local,n))
+ const newer=['v1.1','v1.1.0','v1.0','v1.0.0'].map(v=>path.join(local,'WickboundData-'+v))
  const older=[path.join(local,'WickboundData-v0.2')]
  // Recognise only the documented version tree. An explicit copy has priority.
- if(/^v1\.1(?:\.0)?$/i.test(path.basename(path.dirname(local)))){
+ const version=path.basename(path.dirname(local))
+ if(/^v1\.[12](?:\.0)?$/i.test(version)){
    const folder='WickboundSkies-win32-x64'
-   for(const prior of ['v1.0','v1.0.0']){
+   const ancestors=/^v1\.2/i.test(version)?['v1.1','v1.1.0','v1.0','v1.0.0']:['v1.0','v1.0.0']
+   for(const prior of ancestors){
      const home=path.join(adjacent,prior)
      const primary=path.join(home,folder,'WickboundData')
      const alt=path.join(home,'WickboundSkies-Data'),owner=path.join(alt,'profile-origin.json')
